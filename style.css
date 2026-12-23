@@ -529,7 +529,33 @@ i[data-lucide] { display: inline-block; width: 18px; height: 18px; vertical-alig
   grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
   gap: clamp(32px, 5vw, 60px);
   align-items: center;
+  position: relative;
+  z-index: 1;
 }
+
+/* Subtle ASCII "$" world-map watermark behind the hero */
+.hero-ascii-map {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+.hero-ascii-map pre {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: clamp(0.42rem, 1.35vw, 0.95rem);
+  line-height: 1.15;
+  letter-spacing: 0.08em;
+  white-space: pre;
+  user-select: none;
+  color: rgba(var(--emerald-rgb), 0.12);
+  mask-image: radial-gradient(ellipse 75% 65% at 50% 50%, #000 45%, transparent 95%);
+  -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 50%, #000 45%, transparent 95%);
+}
+[data-theme="light"] .hero-ascii-map pre { color: rgba(var(--emerald-rgb), 0.08); }
 
 .status-badge {
   display: inline-flex;
@@ -1611,7 +1637,7 @@ a.ref-link:hover { border-color: var(--cyan); color: var(--emerald); }
     color: #111827;
     font-size: 10.5pt;
   }
-  .ambient, .ambient-indicator, .scroll-progress, .navbar, .hero-actions, .hero-socials,
+  .ambient, .ambient-indicator, .hero-ascii-map, .scroll-progress, .navbar, .hero-actions, .hero-socials,
   .filter-bar, .carousel-controls, .terminal-footer, .toast,
   .footer-links, .role-chevron, .contact-actions { display: none !important; }
   .glass, .glass-hover, .terminal, .contact-card {
