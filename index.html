@@ -58,6 +58,12 @@
   <div class="ambient" aria-hidden="true">
     <div class="ambient-glow ambient-glow--emerald"></div>
     <div class="ambient-glow ambient-glow--cyan"></div>
+    <canvas id="ambientCanvas" class="ambient-canvas"></canvas>
+  </div>
+  <div class="ambient-indicator" id="ambientIndicator" aria-hidden="true">
+    <span class="ambient-indicator-dot"></span>
+    <span id="ambientLabel">CORE LEDGER // T24</span>
+    <div class="ambient-indicator-pillars"><i data-pillar="t24"></i><i data-pillar="dev"></i><i data-pillar="innovation"></i></div>
   </div>
 
   <!-- ================= Navigation ================= -->
@@ -93,7 +99,7 @@
 
   <main id="main">
     <!-- ================= Hero ================= -->
-    <section id="top" class="hero">
+    <section id="top" class="hero" data-ambient="t24">
       <div class="container hero-grid">
         <div class="hero-copy reveal is-visible">
           <div class="status-badge">
@@ -166,7 +172,7 @@
     <div class="container"><hr class="divider" /></div>
 
     <!-- ================= About ================= -->
-    <section id="about" class="section">
+    <section id="about" class="section" data-ambient="t24">
       <div class="container">
         <div class="section-head reveal">
           <span class="eyebrow">// 01 — About &amp; Competencies</span>
@@ -204,7 +210,7 @@
     <div class="container"><hr class="divider" /></div>
 
     <!-- ================= Core Technical Competencies ================= -->
-    <section id="skills" class="section section--alt">
+    <section id="skills" class="section section--alt" data-ambient="dev">
       <div class="container">
         <div class="section-head reveal">
           <span class="eyebrow">// 01B — Core Technical Competencies</span>
@@ -293,7 +299,7 @@
     <div class="container"><hr class="divider" /></div>
 
     <!-- ================= Work Experience Timeline ================= -->
-    <section id="experience" class="section section--alt">
+    <section id="experience" class="section section--alt" data-ambient="t24">
       <div class="container">
         <div class="section-head reveal">
           <span class="eyebrow">// 02 — Track Record</span>
@@ -412,7 +418,7 @@
     </section>
 
     <!-- ================= Featured Engineering Projects ================= -->
-    <section id="projects" class="section">
+    <section id="projects" class="section" data-ambient="dev">
       <div class="container">
         <div class="section-head reveal">
           <span class="eyebrow">// 03 — Production Architecture</span>
@@ -526,7 +532,7 @@
     <div class="container"><hr class="divider" /></div>
 
     <!-- ================= Education, Honors, Languages & Endorsements ================= -->
-    <section id="education" class="section section--alt">
+    <section id="education" class="section section--alt" data-ambient="innovation">
       <div class="container">
         <div class="section-head reveal">
           <span class="eyebrow">// 04 — Education &amp; Endorsements</span>
@@ -628,7 +634,7 @@
     </section>
 
     <!-- ================= Contact ================= -->
-    <section id="contact" class="section contact-section">
+    <section id="contact" class="section contact-section" data-ambient="innovation">
       <div class="container">
         <div class="contact-card reveal">
           <div class="contact-grid">

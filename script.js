@@ -86,6 +86,9 @@
     themeToggle.setAttribute('aria-pressed', String(next === 'light'));
     themeToggle.setAttribute('aria-label', next === 'light' ? 'Switch to dark mode' : 'Switch to light mode');
     try { localStorage.setItem('sgr-theme', next); } catch { /* storage unavailable */ }
+    if (typeof reducedMotion !== 'undefined' && reducedMotion && typeof drawFrame === 'function') {
+      drawFrame(performance.now());
+    }
     showToast(next === 'light' ? 'Light mode enabled' : 'Dark mode enabled');
   });
 
@@ -354,6 +357,278 @@
     setTimeout(() => window.print(), 250);
   }
   ['#downloadCvNav', '#downloadCvHero'].forEach((id) => $(id)?.addEventListener('click', downloadCv));
+
+  /* ---------- Generative thematic backgrounds ----------
+     Three visual narratives crossfade as the reader scrolls:
+       t24        → Core Ledger rails, OFS transaction packets, COB batch bars
+       dev        → Drifting code tokens & syntax rain
+       innovation → Orbital rings & connected constellation
+  ------------------------------------------------------- */
+  const canvas = $('#ambientCanvas');
+  const ctx = canvas?.getContext('2d');
+  const ambientLabel = $('#ambientLabel');
+
+  const MODE_LABELS = {
+    t24: 'CORE LEDGER // T24',
+    dev: 'CODE MATRIX // DEV',
+    innovation: 'ORBITAL LAB // INNOVATION'
+  };
+  const weights = { t24: 1, dev: 0, innovation: 0 };
+  let activeMode = 't24';
+  let W = 0, H = 0, dpr = 1;
+  let packets = [], tokens = [], stars = [], bars = [];
+  let rafId = null, lastFrame = 0;
+
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function setAmbientMode(mode) {
+    if (!MODE_LABELS[mode] || mode === activeMode) return;
+    activeMode = mode;
+    document.body.dataset.mode = mode;
+    if (ambientLabel) ambientLabel.textContent = MODE_LABELS[mode];
+  }
+  document.body.dataset.mode = activeMode;
+
+  function palette() {
+    const light = root.getAttribute('data-theme') === 'light';
+    return {
+      emerald: light ? '5, 150, 105' : '16, 185, 129',
+      cyan: light ? '2, 132, 199' : '56, 189, 248',
+      violet: light ? '124, 58, 237' : '167, 139, 250',
+      scale: light ? 0.55 : 1
+    };
+  }
+
+  function buildScene() {
+    const GRID = 96;
+    packets = Array.from({ length: 14 }, (_, i) => ({
+      x: Math.random() * W,
+      y: Math.round(Math.random() * (H / GRID)) * GRID,
+      horizontal: i % 2 === 0,
+      dir: i % 4 < 2 ? 1 : -1,
+      speed: 0.55 + Math.random() * 1.1,
+      color: i % 3 === 0 ? 'cyan' : 'emerald'
+    }));
+    bars = Array.from({ length: 26 }, (_, i) => ({
+      x: (i + 0.5) * (W / 26),
+      phase: Math.random() * Math.PI * 2,
+      base: 10 + Math.random() * 26
+    }));
+    const words = ['{ }', '</>', 'T24', 'OFS', 'SQL', 'API', 'L3', 'Java', 'InfoBasic', 'JSON', 'git', 'CI/CD', 'REST', 'TAFJ'];
+    tokens = Array.from({ length: 26 }, (_, i) => ({
+      text: words[i % words.length],
+      x: Math.random() * W,
+      y: Math.random() * H,
+      speed: 0.16 + Math.random() * 0.32,
+      drift: (Math.random() - 0.5) * 0.12,
+      size: 10 + Math.floor(Math.random() * 4),
+      color: i % 4 === 0 ? 'violet' : i % 3 === 0 ? 'emerald' : 'cyan'
+    }));
+    stars = Array.from({ length: 22 }, () => ({
+      x: W * (0.42 + Math.random() * 0.58),
+      y: H * (0.05 + Math.random() * 0.9),
+      vx: (Math.random() - 0.5) * 0.14,
+      vy: (Math.random() - 0.5) * 0.14,
+      r: 1 + Math.random() * 1.6,
+      phase: Math.random() * Math.PI * 2
+    }));
+  }
+
+  function resizeCanvas() {
+    if (!canvas || !ctx) return;
+    W = window.innerWidth;
+    H = window.innerHeight;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    buildScene();
+    if (reducedMotion) drawFrame(performance.now());
+  }
+
+  function drawT24(t, a, p) {
+    if (a < 0.01) return;
+    const GRID = 96;
+    const line = (col, alpha) => `rgba(${p[col]}, ${alpha * a * p.scale})`;
+
+    // Core ledger rail nodes
+    for (let x = GRID; x < W; x += GRID * 2) {
+      for (let y = GRID; y < H; y += GRID * 2) {
+        const pulse = 0.45 + 0.55 * Math.sin(t * 0.0012 + (x + y) * 0.01);
+        ctx.fillStyle = line('emerald', 0.16 * pulse);
+        ctx.beginPath();
+        ctx.arc(x, y, 1.7 + pulse, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // OFS transaction packets travelling along rails
+    packets.forEach((pk) => {
+      if (pk.horizontal) {
+        pk.x = (pk.x + pk.speed * pk.dir + W) % W;
+      } else {
+        pk.y = (pk.y + pk.speed * pk.dir + H) % H;
+      }
+      const trailX = pk.horizontal ? pk.x - pk.dir * 34 : pk.x;
+      const trailY = pk.horizontal ? pk.y : pk.y - pk.dir * 34;
+      const grad = ctx.createLinearGradient(trailX, trailY, pk.x, pk.y);
+      grad.addColorStop(0, line(pk.color, 0));
+      grad.addColorStop(1, line(pk.color, 0.55));
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(trailX, trailY);
+      ctx.lineTo(pk.x, pk.y);
+      ctx.stroke();
+      ctx.fillStyle = line(pk.color, 0.9);
+      ctx.beginPath();
+      ctx.arc(pk.x, pk.y, 2.1, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // COB / batch throughput bars at the base
+    bars.forEach((b) => {
+      const h = b.base + Math.sin(t * 0.0015 + b.phase) * 14;
+      ctx.fillStyle = line('cyan', 0.14);
+      ctx.fillRect(b.x - 1.5, H - h, 3, h);
+    });
+  }
+
+  function drawDev(t, a, p) {
+    if (a < 0.01) return;
+    const line = (col, alpha) => `rgba(${p[col]}, ${alpha * a * p.scale})`;
+
+    // Faint syntax rain strokes
+    for (let i = 0; i < 16; i++) {
+      const x = (i + 0.5) * (W / 16);
+      const y = ((t * 0.022 + i * 137) % (H + 160)) - 80;
+      const grad = ctx.createLinearGradient(x, y - 70, x, y + 70);
+      grad.addColorStop(0, line('cyan', 0));
+      grad.addColorStop(0.5, line('cyan', 0.16));
+      grad.addColorStop(1, line('cyan', 0));
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x, y - 70);
+      ctx.lineTo(x, y + 70);
+      ctx.stroke();
+    }
+
+    // Drifting engineering tokens
+    ctx.font = '600 12px "JetBrains Mono", monospace';
+    tokens.forEach((tk) => {
+      tk.y -= tk.speed;
+      tk.x += tk.drift;
+      if (tk.y < -24) { tk.y = H + 24; tk.x = Math.random() * W; }
+      if (tk.x < -60) tk.x = W + 40;
+      if (tk.x > W + 40) tk.x = -60;
+      ctx.fillStyle = line(tk.color, 0.20 + 0.08 * Math.sin(t * 0.001 + tk.y * 0.01));
+      ctx.fillText(tk.text, tk.x, tk.y);
+    });
+  }
+
+  function drawInnovation(t, a, p) {
+    if (a < 0.01) return;
+    const line = (col, alpha) => `rgba(${p[col]}, ${alpha * a * p.scale})`;
+    const cx = W * 0.80, cy = H * 0.32;
+
+    // Rotating orbital rings
+    for (let i = 0; i < 4; i++) {
+      const rx = 90 + i * 72;
+      const ry = rx * 0.56;
+      const rot = t * 0.00008 * (i % 2 ? -1 : 1) + i * 0.5;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(rot);
+      ctx.strokeStyle = line(i % 2 ? 'violet' : 'cyan', 0.14 - i * 0.02);
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      const angle = t * 0.00045 * (i % 2 ? -1 : 1) + i;
+      ctx.fillStyle = line(i % 2 ? 'emerald' : 'cyan', 0.65);
+      ctx.beginPath();
+      ctx.arc(Math.cos(angle) * rx, Math.sin(angle) * ry, 2.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Constellation links
+    stars.forEach((s) => {
+      s.x += s.vx;
+      s.y += s.vy;
+      if (s.x < W * 0.38 || s.x > W + 20) s.vx *= -1;
+      if (s.y < 20 || s.y > H - 20) s.vy *= -1;
+      const glow = 0.45 + 0.55 * Math.sin(t * 0.0014 + s.phase);
+      ctx.fillStyle = line('emerald', 0.42 * glow);
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    for (let i = 0; i < stars.length; i++) {
+      for (let j = i + 1; j < stars.length; j++) {
+        const dx = stars[i].x - stars[j].x;
+        const dy = stars[i].y - stars[j].y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 150) {
+          ctx.strokeStyle = line('cyan', 0.16 * (1 - dist / 150));
+          ctx.lineWidth = 0.8;
+          ctx.beginPath();
+          ctx.moveTo(stars[i].x, stars[i].y);
+          ctx.lineTo(stars[j].x, stars[j].y);
+          ctx.stroke();
+        }
+      }
+    }
+  }
+
+  function drawFrame(now) {
+    if (!ctx) return;
+    if (!reducedMotion) {
+      Object.keys(weights).forEach((k) => {
+        weights[k] += ((k === activeMode ? 1 : 0) - weights[k]) * 0.06;
+      });
+    } else {
+      Object.keys(weights).forEach((k) => { weights[k] = k === activeMode ? 1 : 0; });
+    }
+    ctx.clearRect(0, 0, W, H);
+    const p = palette();
+    drawT24(now, weights.t24, p);
+    drawDev(now, weights.dev, p);
+    drawInnovation(now, weights.innovation, p);
+  }
+
+  function loop(now) {
+    if (document.hidden) { rafId = null; return; }
+    if (now - lastFrame > 32) {
+      lastFrame = now;
+      drawFrame(now);
+    }
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function updateAmbientMode() {
+    const probe = window.scrollY + window.innerHeight * 0.44;
+    const sections = $$('section[data-ambient]');
+    let mode = 't24';
+    for (const s of sections) {
+      if (s.offsetTop <= probe) mode = s.dataset.ambient;
+    }
+    setAmbientMode(mode);
+  }
+
+  if (canvas && ctx) {
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas, { passive: true });
+    document.addEventListener('visibilitychange', () => {
+      if (reducedMotion) return;
+      if (!document.hidden && !rafId) rafId = requestAnimationFrame(loop);
+      if (document.hidden && rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    });
+    if (!reducedMotion) rafId = requestAnimationFrame(loop);
+    updateAmbientMode();
+    window.addEventListener('scroll', updateAmbientMode, { passive: true });
+  }
 
   /* ---------- Misc ---------- */
   const yearEl = $('#year');
