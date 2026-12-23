@@ -88,12 +88,33 @@ At Amhara Bank, I lead daily pre-business health checks, multi-branch balance sh
 
 ## Core Banking Integration Architecture
 
-```mermaid
-flowchart LR
-    A["Channels<br/>Mobile · Utility · Tax · MPSA"] -->|HTTP/HTTPS · JSON| B["REST API Gateway<br/>& T24 Service Hooks"]
-    B -->|OFS Messaging · Java L3| C["Temenos Transact T24<br/>TAFJ / TAFC"]
-    C -->|InfoBasic LOCAL Routines<br/>VERSIONs & ENQUIRYs| D["Accounting Rules<br/>Suspense & Settlement"]
-    D -->|COB / EOD / EOM Batches| E["Oracle / PostgreSQL<br/>Multi-Branch GL Reconciliation"]
+```text
+┌──────────────────────────────────────────────────────────────────────────┐
+│  1. CHANNELS                                                             │
+│  Mobile / Utility Bill Pay / Government Tax & VAT / MPSA Switch          │
+└──────────────────────────────────────────────────────────────────────────┘
+                                      │
+                                      │ HTTP/HTTPS · JSON
+                                      ▼
+┌──────────────────────────────────────────────────────────────────────────┐
+│  2. INTEGRATION LAYER                                                    │
+│  REST API Gateway · T24 Service Hooks · Custom Routing                   │
+└──────────────────────────────────────────────────────────────────────────┘
+                                      │
+                                      │ OFS Messaging · Java L3
+                                      ▼
+┌──────────────────────────────────────────────────────────────────────────┐
+│  3. CORE BANKING ENGINE                                                  │
+│  Temenos Transact T24 (TAFJ / TAFC)                                      │
+│  InfoBasic LOCAL Routines · VERSIONs · ENQUIRYs                          │
+└──────────────────────────────────────────────────────────────────────────┘
+                                      │
+                                      │ Accounting · Suspense / Settlement
+                                      ▼
+┌──────────────────────────────────────────────────────────────────────────┐
+│  4. LEDGER & RECONCILIATION                                              │
+│  Oracle / PostgreSQL · COB & EOD/EOM Batches · Multi-Branch GL           │
+└──────────────────────────────────────────────────────────────────────────┘
 ```
 
 ---
