@@ -17,358 +17,583 @@
             mono: ['JetBrains Mono', 'monospace'],
           },
           colors: {
-            slate: {
-              950: '#060913',
+            obsidian: '#040711',
+            panel: '#0B1120',
+          },
+          animation: {
+            'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'flow': 'flow 1.8s linear infinite',
+          },
+          keyframes: {
+            flow: {
+              '0%': { transform: 'translateX(-100%)' },
+              '100%': { transform: 'translateX(250%)' },
             }
           }
         }
       }
     }
   </script>
+  <style>
+    .bg-grid {
+      background-size: 40px 40px;
+      background-image: 
+        linear-gradient(to right, rgba(30, 41, 59, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 41, 59, 0.35) 1px, transparent 1px);
+    }
+    .glass-card {
+      background: rgba(11, 17, 32, 0.72);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(51, 65, 85, 0.6);
+    }
+    .glass-card:hover {
+      border-color: rgba(16, 185, 129, 0.45);
+      box-shadow: 0 0 35px -10px rgba(16, 185, 129, 0.22);
+    }
+  </style>
 </head>
-<body class="bg-slate-950 text-slate-200 font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+<body class="bg-obsidian text-slate-200 font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-200 overflow-x-hidden">
+
+  <!-- Ambient Glow & Grid Background -->
+  <div class="fixed inset-0 bg-grid pointer-events-none -z-20"></div>
+  <div class="fixed top-0 left-1/2 -translate-x-1/2 w-[900px] h-[420px] bg-emerald-500/10 blur-[130px] rounded-full pointer-events-none -z-10"></div>
 
   <!-- Top Navigation -->
-  <header class="sticky top-0 z-50 backdrop-blur-md bg-slate-950/80 border-b border-slate-800/80">
+  <header class="sticky top-0 z-50 backdrop-blur-xl bg-obsidian/80 border-b border-slate-800/70">
     <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-      <a href="#" class="font-mono text-sm font-semibold tracking-tight text-white flex items-center gap-2">
-        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-        samigithu<span class="text-emerald-400">.t24</span>
+      <a href="#" class="font-mono text-sm font-bold tracking-tight text-white flex items-center gap-2.5 group">
+        <span class="relative flex h-2.5 w-2.5">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+        </span>
+        <span>SAMUEL<span class="text-emerald-400">.T24</span></span>
       </a>
-      <nav class="hidden md:flex items-center gap-8 text-sm text-slate-400">
-        <a href="#architecture" class="hover:text-emerald-400 transition">Projects</a>
+
+      <nav class="hidden md:flex items-center gap-7 text-xs font-mono uppercase tracking-wider text-slate-400">
+        <a href="#simulator" class="hover:text-emerald-400 transition">OFS Sandbox</a>
+        <a href="#projects" class="hover:text-emerald-400 transition">Implementations</a>
         <a href="#experience" class="hover:text-emerald-400 transition">Experience</a>
-        <a href="#skills" class="hover:text-emerald-400 transition">Tech Stack</a>
-        <a href="#education" class="hover:text-emerald-400 transition">Credentials</a>
-        <a href="#contact" class="px-4 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/20 transition font-medium">Contact</a>
+        <a href="#skills" class="hover:text-emerald-400 transition">Stack</a>
+        <a href="#contact" class="px-4 py-2 rounded-lg bg-emerald-500 text-obsidian font-bold hover:bg-emerald-400 transition shadow-lg shadow-emerald-500/20">
+          Hire / Connect
+        </a>
       </nav>
     </div>
   </header>
 
   <!-- Hero Section -->
-  <section class="relative overflow-hidden pt-20 pb-24 border-b border-slate-800/60">
-    <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-emerald-900/20 via-slate-950 to-slate-950 -z-10"></div>
-    <div class="max-w-6xl mx-auto px-6 grid lg:grid-cols-12 gap-12 items-center">
-      
-      <div class="lg:col-span-7 space-y-6">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900 border border-slate-800 text-xs font-mono text-emerald-400">
-          <span>CBS_UPTIME: 99.9%+</span>
-          <span class="text-slate-600">|</span>
-          <span>ADDIS ABABA, ETHIOPIA</span>
-        </div>
-
-        <h1 class="text-4xl sm:text-5xl font-bold tracking-tight text-white leading-tight">
-          Samuel Gesese
-          <span class="block text-xl sm:text-2xl font-medium text-emerald-400 mt-2">
-            Core Banking System Officer &amp; Temenos T24 Engineer
-          </span>
-        </h1>
-
-        <p class="text-slate-400 text-base sm:text-lg leading-relaxed max-w-2xl">
-          Software Engineer specializing in <strong class="text-slate-200 font-medium">Temenos Transact/T24 (TAFJ &amp; TAFC)</strong> engineering, <strong class="text-slate-200 font-medium">OFS &amp; RESTful payment switch integrations</strong>, and high-throughput SQL database optimization at Amhara Bank S.C.
-        </p>
-
-        <div class="flex flex-wrap gap-4 pt-2">
-          <a href="#architecture" class="px-5 py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm transition shadow-lg shadow-emerald-500/20">
-            Explore T24 Implementations
-          </a>
-          <a href="https://github.com" target="_blank" class="px-5 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white border border-slate-700 font-medium text-sm transition">
-            GitHub (@samigithu)
-          </a>
-          <a href="https://linkedin.com" target="_blank" class="px-5 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white border border-slate-700 font-medium text-sm transition">
-            LinkedIn
-          </a>
-        </div>
-      </div>
-
-      <!-- Terminal Card -->
-      <div class="lg:col-span-5">
-        <div class="rounded-xl bg-slate-900/90 border border-slate-800 shadow-2xl overflow-hidden font-mono text-xs">
-          <div class="px-4 py-3 bg-slate-900 border-b border-slate-800 flex items-center justify-between">
-            <div class="flex items-center gap-1.5">
-              <span class="w-3 h-3 rounded-full bg-rose-500/80"></span>
-              <span class="w-3 h-3 rounded-full bg-amber-500/80"></span>
-              <span class="w-3 h-3 rounded-full bg-emerald-500/80"></span>
-            </div>
-            <span class="text-slate-500">t24_profile.json</span>
-          </div>
-          <div class="p-5 text-slate-300 space-y-2 leading-relaxed overflow-x-auto">
-            <p><span class="text-emerald-400">"role"</span>: <span class="text-amber-300">"Core Banking System Officer"</span>,</p>
-            <p><span class="text-emerald-400">"organization"</span>: <span class="text-amber-300">"Amhara Bank S.C."</span>,</p>
-            <p><span class="text-emerald-400">"core_platform"</span>: [<span class="text-amber-300">"Temenos T24"</span>, <span class="text-amber-300">"TAFJ"</span>, <span class="text-amber-300">"TAFC"</span>, <span class="text-amber-300">"jBASE"</span>],</p>
-            <p><span class="text-emerald-400">"languages"</span>: [<span class="text-amber-300">"Java L3"</span>, <span class="text-amber-300">"InfoBasic"</span>, <span class="text-amber-300">"SQL"</span>, <span class="text-amber-300">"Python"</span>],</p>
-            <p><span class="text-emerald-400">"integrations"</span>: [<span class="text-amber-300">"OFS"</span>, <span class="text-amber-300">"REST APIs"</span>, <span class="text-amber-300">"Payment Switches"</span>],</p>
-            <p><span class="text-emerald-400">"databases"</span>: [<span class="text-amber-300">"Oracle"</span>, <span class="text-amber-300">"PostgreSQL"</span>],</p>
-            <p><span class="text-emerald-400">"gpa"</span>: <span class="text-sky-400">3.89</span> <span class="text-slate-500">// Great Distinction</span></p>
-          </div>
-        </div>
-      </div>
-
-    </div>
-  </section>
-
-  <!-- Key Metrics Banner -->
-  <section class="border-b border-slate-800/60 bg-slate-900/30">
-    <div class="max-w-6xl mx-auto px-6 py-8 grid grid-cols-2 md:grid-cols-4 gap-6">
-      <div>
-        <div class="text-2xl sm:text-3xl font-bold text-white font-mono">99.9%+</div>
-        <div class="text-xs text-slate-400 mt-1">Core Banking System Availability</div>
-      </div>
-      <div>
-        <div class="text-2xl sm:text-3xl font-bold text-emerald-400 font-mono">3+</div>
-        <div class="text-xs text-slate-400 mt-1">End-to-End T24 Payment &amp; Tax Rollouts</div>
-      </div>
-      <div>
-        <div class="text-2xl sm:text-3xl font-bold text-white font-mono">3.89/4.0</div>
-        <div class="text-xs text-slate-400 mt-1">B.Sc. Software Engineering (Great Distinction)</div>
-      </div>
-      <div>
-        <div class="text-2xl sm:text-3xl font-bold text-emerald-400 font-mono">L2 / L3</div>
-        <div class="text-xs text-slate-400 mt-1">Production Support &amp; Root Cause Analysis</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Projects / Core Banking Implementations -->
-  <section id="architecture" class="py-20 max-w-6xl mx-auto px-6">
-    <div class="mb-12">
-      <h2 class="text-2xl sm:text-3xl font-bold text-white">Enterprise Core Banking Implementations</h2>
-      <p class="text-slate-400 mt-2">Production financial infrastructure, payment switches, and automated clearing systems.</p>
-    </div>
-
-    <div class="grid md:grid-cols-2 gap-6">
-      <!-- Project 1 -->
-      <div class="p-6 rounded-xl bg-slate-900/70 border border-slate-800 hover:border-emerald-500/40 transition flex flex-col justify-between">
-        <div>
-          <div class="flex items-center justify-between text-xs font-mono text-emerald-400 mb-3">
-            <span>JUN 2026 – PRESENT</span>
-            <span class="px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20">ACTIVE PRODUCTION</span>
-          </div>
-          <h3 class="text-lg font-semibold text-white">ABA-Boost Mobile Utility &amp; Bill Payment</h3>
-          <p class="text-sm text-slate-400 mt-3 leading-relaxed">
-            Led end-to-end Temenos T24 (TAFJ) core banking implementation for external utility and mobile bill payment channels. Configured accounting rules, transaction codes, internal suspense/settlement accounts, custom VERSIONs, and secure RESTful API gateways for real-time GL posting.
-          </p>
-        </div>
-        <div class="flex flex-wrap gap-2 mt-6 pt-4 border-t border-slate-800/80 font-mono text-xs text-slate-300">
-          <span class="px-2.5 py-1 rounded bg-slate-950 border border-slate-800">Temenos T24 (TAFJ)</span>
-          <span class="px-2.5 py-1 rounded bg-slate-950 border border-slate-800">Java L3</span>
-          <span class="px-2.5 py-1 rounded bg-slate-950 border border-slate-800">REST APIs</span>
-          <span class="px-2.5 py-1 rounded bg-slate-950 border border-slate-800">SQL</span>
-        </div>
-      </div>
-
-      <!-- Project 2 -->
-      <div class="p-6 rounded-xl bg-slate-900/70 border border-slate-800 hover:border-emerald-500/40 transition flex flex-col justify-between">
-        <div>
-          <div class="flex items-center justify-between text-xs font-mono text-slate-400 mb-3">
-            <span>JUL 2025 – AUG 2025</span>
-            <span class="text-emerald-400">PAYMENT SWITCH</span>
-          </div>
-          <h3 class="text-lg font-semibold text-white">MPSA Digital Payment Switch Integration</h3>
-          <p class="text-sm text-slate-400 mt-3 leading-relaxed">
-            Executed full-cycle core banking configuration integrating the MPSA digital payment switch with Temenos T24. Built T24 service hooks, custom routing logic, and RESTful/OFS endpoints automating clearing, settlement, real-time account posting, and automated reconciliation checks.
-          </p>
-        </div>
-        <div class="flex flex-wrap gap-2 mt-6 pt-4 border-t border-slate-800/80 font-mono text-xs text-slate-300">
-          <span class="px-2.5 py-1 rounded bg-slate-950 border border-slate-800">T24 Hooks</span>
-          <span class="px-2.5 py-1 rounded bg-slate-950 border border-slate-800">OFS</span>
-          <span class="px-2.5 py-1 rounded bg-slate-950 border border-slate-800">Java</span>
-          <span class="px-2.5 py-1 rounded bg-slate-950 border border-slate-800">Settlement Config</span>
-        </div>
-      </div>
-
-      <!-- Project 3 -->
-      <div class="p-6 rounded-xl bg-slate-900/70 border border-slate-800 hover:border-emerald-500/40 transition flex flex-col justify-between">
-        <div>
-          <div class="flex items-center justify-between text-xs font-mono text-slate-400 mb-3">
-            <span>MAR 2025 – JUN 2025</span>
-            <span class="text-emerald-400">INSTITUTIONAL CORE</span>
-          </div>
-          <h3 class="text-lg font-semibold text-white">Government Tax &amp; VAT Collection Service</h3>
-          <p class="text-sm text-slate-400 mt-3 leading-relaxed">
-            Delivered complete Temenos T24 (TAFC/TAFJ) core setup for automated institutional Tax and VAT collection. Parameterized core product tables, tax calculation routines, custom InfoBasic local routines, and automated OFS batch validation scripts across multi-branch general ledgers.
-          </p>
-        </div>
-        <div class="flex flex-wrap gap-2 mt-6 pt-4 border-t border-slate-800/80 font-mono text-xs text-slate-300">
-          <span class="px-2.5 py-1 rounded bg-slate-950 border border-slate-800">TAFC / TAFJ</span>
-          <span class="px-2.5 py-1 rounded bg-slate-950 border border-slate-800">InfoBasic</span>
-          <span class="px-2.5 py-1 rounded bg-slate-950 border border-slate-800">jBASE</span>
-          <span class="px-2.5 py-1 rounded bg-slate-950 border border-slate-800">Oracle / PostgreSQL</span>
-        </div>
-      </div>
-
-      <!-- Project 4 -->
-      <div class="p-6 rounded-xl bg-slate-900/70 border border-slate-800 hover:border-emerald-500/40 transition flex flex-col justify-between">
-        <div>
-          <div class="flex items-center justify-between text-xs font-mono text-slate-400 mb-3">
-            <span>OCT 2022 – JUN 2023</span>
-            <span class="text-sky-400">B.SC. CAPSTONE</span>
-          </div>
-          <h3 class="text-lg font-semibold text-white">Poultry Farming Management System</h3>
-          <p class="text-sm text-slate-400 mt-3 leading-relaxed">
-            Architected an end-to-end enterprise resource management application to digitize production tracking, inventory control, health analytics, and financial reporting using normalized relational databases and automated QA testing standards.
-          </p>
-        </div>
-        <div class="flex flex-wrap gap-2 mt-6 pt-4 border-t border-slate-800/80 font-mono text-xs text-slate-300">
-          <span class="px-2.5 py-1 rounded bg-slate-950 border border-slate-800">Full-Stack Web</span>
-          <span class="px-2.5 py-1 rounded bg-slate-950 border border-slate-800">Relational SQL</span>
-          <span class="px-2.5 py-1 rounded bg-slate-950 border border-slate-800">System Architecture</span>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Experience Timeline -->
-  <section id="experience" class="py-20 border-t border-slate-800/60 bg-slate-900/20">
+  <section class="pt-16 pb-20 border-b border-slate-800/70">
     <div class="max-w-6xl mx-auto px-6">
-      <h2 class="text-2xl sm:text-3xl font-bold text-white mb-12">Professional Experience</h2>
-
-      <div class="space-y-8 border-l-2 border-slate-800 pl-6 ml-2">
-        <!-- Role 1 -->
-        <div class="relative">
-          <span class="absolute -left-[31px] top-1.5 w-3.5 h-3.5 rounded-full bg-emerald-400 ring-4 ring-slate-950"></span>
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-lg font-semibold text-white">Core Banking System Officer</h3>
-            <span class="font-mono text-xs text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded">21 Oct 2026 – Present</span>
+      <div class="grid lg:grid-cols-12 gap-10 items-center">
+        
+        <!-- Left Pitch -->
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex items-center gap-3 px-3.5 py-1.5 rounded-full bg-slate-900/90 border border-emerald-500/30 text-xs font-mono text-emerald-300 shadow-inner">
+            <span class="flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              CBS_AVAILABILITY: 99.9%+
+            </span>
+            <span class="text-slate-600">/</span>
+            <span class="text-slate-400">ADDIS ABABA, ET</span>
           </div>
-          <p class="text-sm font-medium text-slate-300 mt-1">Amhara Bank S.C. — Addis Ababa, Ethiopia</p>
-          <ul class="mt-3 space-y-2 text-sm text-slate-400 list-disc list-inside">
-            <li>Lead daily pre-business technical health checks and real-time monitoring across CBS application services to sustain 99.9%+ availability.</li>
-            <li>Execute multi-branch balance sheet reconciliation, general ledger mismatch resolution, and automated error mitigation across corporate and retail modules.</li>
-            <li>Architect core application workflows, database integrity protocols, and microservice integrations across production environments.</li>
-          </ul>
+
+          <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight text-white leading-[1.1]">
+            Engineering <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400">High-Availability</span> Core Banking Systems.
+          </h1>
+
+          <p class="text-slate-400 text-base sm:text-lg leading-relaxed max-w-2xl">
+            I’m <strong class="text-white font-semibold">Samuel Gesese</strong> — Core Banking System Officer at <strong class="text-slate-200">Amhara Bank S.C.</strong> I architect <strong class="text-emerald-400 font-medium">Temenos Transact/T24 (TAFJ &amp; TAFC)</strong> customizations, real-time <strong class="text-emerald-400 font-medium">OFS &amp; REST payment switches</strong>, and multi-branch ledger reconciliation engines.
+          </p>
+
+          <div class="flex flex-wrap gap-3.5 pt-2">
+            <a href="#simulator" class="px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-obsidian font-bold text-sm transition flex items-center gap-2 shadow-lg shadow-emerald-500/25">
+              <span>⚡ Launch Live OFS Simulator</span>
+            </a>
+            <a href="https://github.com" target="_blank" class="px-5 py-3 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-white border border-slate-700 font-medium text-sm transition flex items-center gap-2">
+              <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+              <span>GitHub</span>
+            </a>
+            <a href="https://linkedin.com" target="_blank" class="px-5 py-3 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-white border border-slate-700 font-medium text-sm transition">
+              LinkedIn ↗
+            </a>
+          </div>
         </div>
 
-        <!-- Role 2 -->
-        <div class="relative">
-          <span class="absolute -left-[31px] top-1.5 w-3.5 h-3.5 rounded-full bg-slate-600 ring-4 ring-slate-950"></span>
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-lg font-semibold text-white">Junior Core Banking System Officer</h3>
-            <span class="font-mono text-xs text-slate-400">8 Jan 2025 – 20 Oct 2026</span>
+        <!-- Right Bento Telemetry Cluster -->
+        <div class="lg:col-span-5 grid grid-cols-2 gap-4">
+          <div class="col-span-2 glass-card rounded-2xl p-5">
+            <div class="flex items-center justify-between text-xs font-mono text-slate-400 mb-3">
+              <span>SYSTEM_HEARTBEAT // T24_PROD</span>
+              <span class="text-emerald-400">ONLINE</span>
+            </div>
+            <!-- Animated Pulse Bar -->
+            <div class="h-10 rounded-lg bg-slate-950/90 border border-slate-800/80 px-3 flex items-center justify-between overflow-hidden relative">
+              <div class="flex items-end gap-1 h-5">
+                <span class="w-1 bg-emerald-500/40 h-2 rounded-full"></span>
+                <span class="w-1 bg-emerald-500/60 h-3 rounded-full"></span>
+                <span class="w-1 bg-emerald-400 h-5 rounded-full animate-pulse"></span>
+                <span class="w-1 bg-emerald-500/70 h-3.5 rounded-full"></span>
+                <span class="w-1 bg-emerald-400 h-4.5 rounded-full"></span>
+                <span class="w-1 bg-emerald-500/50 h-2.5 rounded-full"></span>
+                <span class="w-1 bg-emerald-400 h-5 rounded-full animate-pulse"></span>
+                <span class="w-1 bg-emerald-500/80 h-4 rounded-full"></span>
+              </div>
+              <span class="font-mono text-xs text-emerald-400">COB_BATCH: OPTIMAL</span>
+            </div>
           </div>
-          <p class="text-sm font-medium text-slate-300 mt-1">Amhara Bank S.C. — Addis Ababa, Ethiopia</p>
-          <ul class="mt-3 space-y-2 text-sm text-slate-400 list-disc list-inside">
-            <li>Engineered technical customizations on Temenos T24, developing LOCAL routines, hooks, VERSIONs, and ENQUIRYs using InfoBasic and TAFJ Java L3.</li>
-            <li>Designed interface messaging layers using OFS and REST APIs to integrate external payment switches and third-party microservices.</li>
-            <li>Managed Close of Business (COB) and EOD/EOM batch executions, optimizing processing speed and executing Oracle/PostgreSQL query optimizations.</li>
-            <li>Delivered L2/L3 technical support for Retail, Loans, and Payments modules with Root Cause Analysis (RCA) reports under strict SLAs.</li>
-          </ul>
+
+          <div class="glass-card rounded-2xl p-5">
+            <div class="font-mono text-2xl font-extrabold text-white">99.9%+</div>
+            <div class="text-xs text-slate-400 mt-1">Core Banking Uptime SLA</div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5">
+            <div class="font-mono text-2xl font-extrabold text-emerald-400">3.89<span class="text-sm text-slate-500">/4.0</span></div>
+            <div class="text-xs text-slate-400 mt-1">B.Sc. Software Eng. (Great Distinction)</div>
+          </div>
+
+          <div class="col-span-2 glass-card rounded-2xl p-5 font-mono text-xs space-y-1.5">
+            <div class="text-slate-500">// Core Runtime Stack</div>
+            <div class="flex flex-wrap gap-1.5 pt-1">
+              <span class="px-2 py-1 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">TAFJ / TAFC</span>
+              <span class="px-2 py-1 rounded bg-cyan-500/10 text-cyan-300 border border-cyan-500/20">Java L3</span>
+              <span class="px-2 py-1 rounded bg-amber-500/10 text-amber-300 border border-amber-500/20">InfoBasic</span>
+              <span class="px-2 py-1 rounded bg-purple-500/10 text-purple-300 border border-purple-500/20">OFS / REST</span>
+              <span class="px-2 py-1 rounded bg-slate-800 text-slate-300">Oracle &amp; PostgreSQL</span>
+            </div>
+          </div>
         </div>
 
-        <!-- Role 3 -->
-        <div class="relative">
-          <span class="absolute -left-[31px] top-1.5 w-3.5 h-3.5 rounded-full bg-slate-700 ring-4 ring-slate-950"></span>
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-lg font-semibold text-white">Information Technology Trainee</h3>
-            <span class="font-mono text-xs text-slate-400">24 Nov 2023 – 7 Jan 2025</span>
-          </div>
-          <p class="text-sm font-medium text-slate-300 mt-1">Amhara Bank S.C. — Addis Ababa, Ethiopia</p>
-          <ul class="mt-3 space-y-2 text-sm text-slate-400 list-disc list-inside">
-            <li>Assisted in T24 system monitoring, log analysis, and incident triage within high-availability banking environments.</li>
-            <li>Developed SQL scripts for daily operational reporting, transaction reconciliation, and database verification.</li>
-          </ul>
-        </div>
-
-        <!-- Role 4 -->
-        <div class="relative">
-          <span class="absolute -left-[31px] top-1.5 w-3.5 h-3.5 rounded-full bg-slate-700 ring-4 ring-slate-950"></span>
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-lg font-semibold text-white">Software Engineering Intern</h3>
-            <span class="font-mono text-xs text-slate-400">13 Jul 2022 – 25 Oct 2022</span>
-          </div>
-          <p class="text-sm font-medium text-slate-300 mt-1">Omo Bank S.C. — Hawassa, Ethiopia</p>
-          <ul class="mt-3 space-y-2 text-sm text-slate-400 list-disc list-inside">
-            <li>Debugged, tested, and documented internal financial software applications (Awarded <strong class="text-slate-200">A+ grade</strong> by Arba Minch University).</li>
-          </ul>
-        </div>
       </div>
     </div>
   </section>
 
-  <!-- Technical Competencies -->
-  <section id="skills" class="py-20 max-w-6xl mx-auto px-6">
-    <h2 class="text-2xl sm:text-3xl font-bold text-white mb-10">Core Technical Competencies</h2>
-    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-      <div class="p-5 rounded-xl bg-slate-900/60 border border-slate-800">
-        <h3 class="font-mono text-xs uppercase tracking-wider text-emerald-400 mb-3">Core Banking (T24)</h3>
-        <p class="text-sm text-slate-300 leading-relaxed">
-          Temenos Transact/T24 (TAFJ &amp; TAFC), jBASE, OFS, Close of Business (COB), EOD/EOM Batch Optimization, LOCAL Routines &amp; Hooks, VERSIONs &amp; ENQUIRYs, Temenos Design Studio.
-        </p>
-      </div>
-      <div class="p-5 rounded-xl bg-slate-900/60 border border-slate-800">
-        <h3 class="font-mono text-xs uppercase tracking-wider text-emerald-400 mb-3">Languages &amp; Scripting</h3>
-        <p class="text-sm text-slate-300 leading-relaxed">
-          Java (TAFJ L3), InfoBasic, SQL, Python, JavaScript, Linux / Unix Shell Scripting.
-        </p>
-      </div>
-      <div class="p-5 rounded-xl bg-slate-900/60 border border-slate-800">
-        <h3 class="font-mono text-xs uppercase tracking-wider text-emerald-400 mb-3">Integration &amp; APIs</h3>
-        <p class="text-sm text-slate-300 leading-relaxed">
-          RESTful APIs, SOAP, JSON / XML, Payment Gateways &amp; Switches, HTTP/HTTPS Protocols, Microservices Architecture.
-        </p>
-      </div>
-      <div class="p-5 rounded-xl bg-slate-900/60 border border-slate-800">
-        <h3 class="font-mono text-xs uppercase tracking-wider text-emerald-400 mb-3">Databases &amp; DevOps</h3>
-        <p class="text-sm text-slate-300 leading-relaxed">
-          Oracle Database, PostgreSQL, SQL Query Optimization, Data Reconciliation, Docker, Git, CI/CD Pipelines, Grafana, Postman, MobaXterm.
-        </p>
-      </div>
-    </div>
-  </section>
-
-  <!-- Education & Honours -->
-  <section id="education" class="py-20 border-t border-slate-800/60 bg-slate-900/20">
-    <div class="max-w-6xl mx-auto px-6 grid md:grid-cols-2 gap-10">
+  <!-- Interactive T24 OFS Pipeline Simulator -->
+  <section id="simulator" class="py-20 max-w-6xl mx-auto px-6">
+    <div class="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
       <div>
-        <h2 class="text-xl font-bold text-white mb-6">Education</h2>
-        <div class="p-6 rounded-xl bg-slate-900/70 border border-slate-800">
-          <div class="font-mono text-xs text-emerald-400">MAR 2018 – JUL 2023 • ARBA MINCH, ETHIOPIA</div>
-          <h3 class="text-lg font-semibold text-white mt-2">B.Sc. in Software Engineering</h3>
-          <p class="text-sm text-slate-300 mt-1">Arba Minch University</p>
-          <p class="text-sm text-slate-400 mt-3">
-            <strong class="text-white">GPA: 3.89 / 4.00</strong> — Graduated with Great Distinction (304 ECTS). Coursework in Distributed Systems, Software Architecture, Information Security, Database Administration, and AI.
+        <div class="font-mono text-xs text-emerald-400 uppercase tracking-widest mb-2">// Interactive Architecture Demo</div>
+        <h2 class="text-2xl sm:text-3xl font-bold text-white">Temenos T24 OFS &amp; Payment Switch Simulator</h2>
+        <p class="text-slate-400 text-sm mt-1">Select a real-world integration pattern below to inspect how JSON payloads transform into T24 OFS ledger postings.</p>
+      </div>
+      <div class="flex flex-wrap gap-2" id="sim-tabs">
+        <button onclick="runSimulation('mpsa')" id="btn-mpsa" class="sim-tab px-3.5 py-2 rounded-lg font-mono text-xs font-semibold bg-emerald-500 text-obsidian transition">
+          1. MPSA Payment Switch
+        </button>
+        <button onclick="runSimulation('ababoost')" id="btn-ababoost" class="sim-tab px-3.5 py-2 rounded-lg font-mono text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:border-emerald-500/40 transition">
+          2. ABA-Boost Utility Pay
+        </button>
+        <button onclick="runSimulation('tax')" id="btn-tax" class="sim-tab px-3.5 py-2 rounded-lg font-mono text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:border-emerald-500/40 transition">
+          3. Gov Tax &amp; VAT
+        </button>
+      </div>
+    </div>
+
+    <div class="glass-card rounded-2xl p-6 sm:p-8">
+      <!-- Visual Pipeline Nodes -->
+      <div class="grid grid-cols-1 md:grid-cols-5 gap-3 items-center mb-8 font-mono text-xs">
+        <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-center">
+          <div class="text-slate-500 text-[10px]">CHANNEL</div>
+          <div id="node-channel" class="text-white font-semibold mt-0.5">MPSA Switch</div>
+        </div>
+        <div class="hidden md:flex items-center justify-center relative overflow-hidden h-6">
+          <div class="w-full h-[2px] bg-slate-800 relative overflow-hidden">
+            <div class="w-1/2 h-full bg-emerald-400 animate-flow"></div>
+          </div>
+          <span class="absolute bg-panel px-1.5 text-[10px] text-emerald-400">REST/JSON</span>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-950 border border-emerald-500/30 text-center">
+          <div class="text-emerald-400 text-[10px]">ADAPTER</div>
+          <div class="text-white font-semibold mt-0.5">OFS &amp; Java L3 Hook</div>
+        </div>
+        <div class="hidden md:flex items-center justify-center relative overflow-hidden h-6">
+          <div class="w-full h-[2px] bg-slate-800 relative overflow-hidden">
+            <div class="w-1/2 h-full bg-cyan-400 animate-flow"></div>
+          </div>
+          <span class="absolute bg-panel px-1.5 text-[10px] text-cyan-400">TAFJ</span>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-950 border border-cyan-500/30 text-center">
+          <div class="text-cyan-400 text-[10px]">CORE LEDGER</div>
+          <div id="node-ledger" class="text-white font-semibold mt-0.5">Real-Time GL Post</div>
+        </div>
+      </div>
+
+      <!-- 3-Column Code Output -->
+      <div class="grid lg:grid-cols-3 gap-4 font-mono text-xs">
+        <!-- Incoming JSON -->
+        <div class="rounded-xl bg-slate-950 border border-slate-800 overflow-hidden">
+          <div class="px-4 py-2.5 bg-slate-900/90 border-b border-slate-800 flex justify-between text-slate-400">
+            <span>1. Incoming REST Payload</span>
+            <span class="text-emerald-400">POST /v1/tx</span>
+          </div>
+          <pre id="sim-json" class="p-4 text-slate-300 overflow-x-auto leading-relaxed"></pre>
+        </div>
+
+        <!-- Transformed OFS -->
+        <div class="rounded-xl bg-slate-950 border border-slate-800 overflow-hidden">
+          <div class="px-4 py-2.5 bg-slate-900/90 border-b border-slate-800 flex justify-between text-slate-400">
+            <span>2. T24 OFS Message String</span>
+            <span class="text-amber-400">TAFJ_OFS</span>
+          </div>
+          <pre id="sim-ofs" class="p-4 text-amber-200/90 overflow-x-auto whitespace-pre-wrap break-all leading-relaxed"></pre>
+        </div>
+
+        <!-- Core Response -->
+        <div class="rounded-xl bg-slate-950 border border-slate-800 overflow-hidden">
+          <div class="px-4 py-2.5 bg-slate-900/90 border-b border-slate-800 flex justify-between text-slate-400">
+            <span>3. T24 Commit &amp; GL Entry</span>
+            <span id="sim-latency" class="text-cyan-400">38ms</span>
+          </div>
+          <pre id="sim-res" class="p-4 text-emerald-300 overflow-x-auto leading-relaxed"></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bento Grid Projects -->
+  <section id="projects" class="py-20 border-t border-slate-800/60">
+    <div class="max-w-6xl mx-auto px-6">
+      <div class="mb-12">
+        <div class="font-mono text-xs text-emerald-400 uppercase tracking-widest mb-2">// Production Architecture</div>
+        <h2 class="text-2xl sm:text-3xl font-bold text-white">Core Banking &amp; FinTech Implementations</h2>
+      </div>
+
+      <div class="grid md:grid-cols-12 gap-6">
+        <!-- Featured Large Card -->
+        <div class="md:col-span-7 glass-card rounded-2xl p-7 flex flex-col justify-between transition">
+          <div>
+            <div class="flex items-center justify-between font-mono text-xs mb-4">
+              <span class="px-2.5 py-1 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">JUN 2026 – PRESENT</span>
+              <span class="text-slate-400">END-TO-END T24</span>
+            </div>
+            <h3 class="text-xl font-bold text-white">ABA-Boost Mobile Utility &amp; Bill Payment</h3>
+            <p class="text-sm text-slate-400 mt-3 leading-relaxed">
+              Led end-to-end Temenos T24 (TAFJ) core banking implementation for external utility and mobile bill payment channels. Configured core accounting rules, transaction codes, internal suspense/settlement accounts, and custom VERSIONs alongside secure RESTful API gateways.
+            </p>
+            <ul class="mt-4 space-y-1.5 text-xs text-slate-300 font-mono">
+              <li>✓ Real-time general ledger posting &amp; high transaction throughput</li>
+              <li>✓ Managed SIT/UAT testing, cutover verification &amp; production go-live</li>
+            </ul>
+          </div>
+          <div class="flex flex-wrap gap-2 mt-6 pt-5 border-t border-slate-800/80 font-mono text-xs text-slate-300">
+            <span class="px-2.5 py-1 rounded bg-slate-950 border border-slate-800">Temenos T24 (TAFJ)</span>
+            <span class="px-2.5 py-1 rounded bg-slate-950 border border-slate-800">Java L3</span>
+            <span class="px-2.5 py-1 rounded bg-slate-950 border border-slate-800">VERSION / ENQUIRY</span>
+            <span class="px-2.5 py-1 rounded bg-slate-950 border border-slate-800">REST APIs</span>
+          </div>
+        </div>
+
+        <!-- Secondary Card -->
+        <div class="md:col-span-5 glass-card rounded-2xl p-7 flex flex-col justify-between transition">
+          <div>
+            <div class="flex items-center justify-between font-mono text-xs mb-4">
+              <span class="text-cyan-400">JUL 2025 – AUG 2025</span>
+              <span class="text-slate-500">SWITCH</span>
+            </div>
+            <h3 class="text-xl font-bold text-white">MPSA Digital Payment Switch</h3>
+            <p class="text-sm text-slate-400 mt-3 leading-relaxed">
+              Executed full-cycle core banking configuration integrating the MPSA digital payment switch with T24. Built service hooks, custom routing logic, and RESTful/OFS endpoints automating clearing, settlement, and exception reconciliation.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2 mt-6 pt-5 border-t border-slate-800/80 font-mono text-xs text-slate-300">
+            <span class="px-2.5 py-1 rounded bg-slate-950 border border-slate-800">T24 Hooks</span>
+            <span class="px-2.5 py-1 rounded bg-slate-950 border border-slate-800">OFS</span>
+            <span class="px-2.5 py-1 rounded bg-slate-950 border border-slate-800">Java</span>
+            <span class="px-2.5 py-1 rounded bg-slate-950 border border-slate-800">Settlement</span>
+          </div>
+        </div>
+
+        <!-- Bottom Left -->
+        <div class="md:col-span-6 glass-card rounded-2xl p-7 flex flex-col justify-between transition">
+          <div>
+            <div class="flex items-center justify-between font-mono text-xs mb-4">
+              <span class="text-amber-400">MAR 2025 – JUN 2025</span>
+              <span class="text-slate-500">INSTITUTIONAL CORE</span>
+            </div>
+            <h3 class="text-xl font-bold text-white">Government Tax &amp; VAT Collection Service</h3>
+            <p class="text-sm text-slate-400 mt-3 leading-relaxed">
+              Delivered complete Temenos T24 (TAFC/TAFJ) core setup for automated institutional Tax and VAT collection. Parameterized core product tables, InfoBasic local routines, and automated OFS batch reconciliation scripts across multi-branch general ledgers.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2 mt-6 pt-5 border-t border-slate-800/80 font-mono text-xs text-slate-300">
+            <span class="px-2.5 py-1 rounded bg-slate-950 border border-slate-800">TAFC / TAFJ</span>
+            <span class="px-2.5 py-1 rounded bg-slate-950 border border-slate-800">InfoBasic</span>
+            <span class="px-2.5 py-1 rounded bg-slate-950 border border-slate-800">jBASE</span>
+            <span class="px-2.5 py-1 rounded bg-slate-950 border border-slate-800">Oracle / PostgreSQL</span>
+          </div>
+        </div>
+
+        <!-- Bottom Right -->
+        <div class="md:col-span-6 glass-card rounded-2xl p-7 flex flex-col justify-between transition">
+          <div>
+            <div class="flex items-center justify-between font-mono text-xs mb-4">
+              <span class="text-purple-400">OCT 2022 – JUN 2023</span>
+              <span class="text-slate-500">B.SC. CAPSTONE</span>
+            </div>
+            <h3 class="text-xl font-bold text-white">Poultry Farming Management System</h3>
+            <p class="text-sm text-slate-400 mt-3 leading-relaxed">
+              Architected an end-to-end enterprise resource management application to digitize production tracking, inventory control, health analytics, and financial reporting using normalized relational SQL databases and automated QA testing.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2 mt-6 pt-5 border-t border-slate-800/80 font-mono text-xs text-slate-300">
+            <span class="px-2.5 py-1 rounded bg-slate-950 border border-slate-800">Full-Stack Web</span>
+            <span class="px-2.5 py-1 rounded bg-slate-950 border border-slate-800">Relational SQL</span>
+            <span class="px-2.5 py-1 rounded bg-slate-950 border border-slate-800">System Design</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Filterable Tech Stack -->
+  <section id="skills" class="py-20 border-t border-slate-800/60 bg-slate-900/20">
+    <div class="max-w-6xl mx-auto px-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-10">
+        <div>
+          <div class="font-mono text-xs text-emerald-400 uppercase tracking-widest mb-2">// Capabilities</div>
+          <h2 class="text-2xl sm:text-3xl font-bold text-white">Technical Stack &amp; Tooling</h2>
+        </div>
+        <div class="flex flex-wrap gap-2 font-mono text-xs">
+          <button onclick="filterSkills('all')" class="skill-btn px-3 py-1.5 rounded-lg bg-emerald-500 text-obsidian font-semibold">All</button>
+          <button onclick="filterSkills('t24')" class="skill-btn px-3 py-1.5 rounded-lg bg-slate-900 text-slate-300 border border-slate-700">Core Banking</button>
+          <button onclick="filterSkills('dev')" class="skill-btn px-3 py-1.5 rounded-lg bg-slate-900 text-slate-300 border border-slate-700">Languages &amp; APIs</button>
+          <button onclick="filterSkills('ops')" class="skill-btn px-3 py-1.5 rounded-lg bg-slate-900 text-slate-300 border border-slate-700">Data &amp; DevOps</button>
+        </div>
+      </div>
+
+      <div id="skills-grid" class="flex flex-wrap gap-3 font-mono text-xs">
+        <span data-cat="t24" class="skill-pill px-4 py-2.5 rounded-xl glass-card text-emerald-300">Temenos Transact / T24 (TAFJ &amp; TAFC)</span>
+        <span data-cat="t24" class="skill-pill px-4 py-2.5 rounded-xl glass-card text-emerald-300">Open Financial Services (OFS)</span>
+        <span data-cat="t24" class="skill-pill px-4 py-2.5 rounded-xl glass-card text-emerald-300">jBASE</span>
+        <span data-cat="t24" class="skill-pill px-4 py-2.5 rounded-xl glass-card text-emerald-300">COB &amp; EOD/EOM Batch Optimization</span>
+        <span data-cat="t24" class="skill-pill px-4 py-2.5 rounded-xl glass-card text-emerald-300">LOCAL Routines &amp; Service Hooks</span>
+        <span data-cat="t24" class="skill-pill px-4 py-2.5 rounded-xl glass-card text-emerald-300">VERSIONs &amp; ENQUIRYs</span>
+        <span data-cat="t24" class="skill-pill px-4 py-2.5 rounded-xl glass-card text-emerald-300">Temenos Design Studio</span>
+
+        <span data-cat="dev" class="skill-pill px-4 py-2.5 rounded-xl glass-card text-cyan-300">Java (TAFJ L3)</span>
+        <span data-cat="dev" class="skill-pill px-4 py-2.5 rounded-xl glass-card text-cyan-300">InfoBasic</span>
+        <span data-cat="dev" class="skill-pill px-4 py-2.5 rounded-xl glass-card text-cyan-300">RESTful APIs &amp; SOAP</span>
+        <span data-cat="dev" class="skill-pill px-4 py-2.5 rounded-xl glass-card text-cyan-300">Payment Switches &amp; Gateways</span>
+        <span data-cat="dev" class="skill-pill px-4 py-2.5 rounded-xl glass-card text-cyan-300">Python &amp; JavaScript</span>
+        <span data-cat="dev" class="skill-pill px-4 py-2.5 rounded-xl glass-card text-cyan-300">Linux / Unix Shell Scripting</span>
+
+        <span data-cat="ops" class="skill-pill px-4 py-2.5 rounded-xl glass-card text-amber-300">Oracle Database</span>
+        <span data-cat="ops" class="skill-pill px-4 py-2.5 rounded-xl glass-card text-amber-300">PostgreSQL &amp; Query Optimization</span>
+        <span data-cat="ops" class="skill-pill px-4 py-2.5 rounded-xl glass-card text-amber-300">Multi-Branch GL Reconciliation</span>
+        <span data-cat="ops" class="skill-pill px-4 py-2.5 rounded-xl glass-card text-amber-300">Docker &amp; CI/CD Pipelines</span>
+        <span data-cat="ops" class="skill-pill px-4 py-2.5 rounded-xl glass-card text-amber-300">Grafana &amp; Log Analysis</span>
+        <span data-cat="ops" class="skill-pill px-4 py-2.5 rounded-xl glass-card text-amber-300">Git &amp; Postman</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Career Progression -->
+  <section id="experience" class="py-20 max-w-6xl mx-auto px-6">
+    <div class="font-mono text-xs text-emerald-400 uppercase tracking-widest mb-2">// Track Record</div>
+    <h2 class="text-2xl sm:text-3xl font-bold text-white mb-12">Experience &amp; Education</h2>
+
+    <div class="grid lg:grid-cols-12 gap-10">
+      <div class="lg:col-span-8 space-y-6">
+        <div class="glass-card rounded-2xl p-6">
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <h3 class="text-lg font-bold text-white">Core Banking System Officer</h3>
+            <span class="font-mono text-xs px-2.5 py-1 rounded bg-emerald-500/10 text-emerald-400">Oct 2026 – Present</span>
+          </div>
+          <p class="text-sm text-emerald-400/90 font-medium mt-0.5">Amhara Bank S.C. • Addis Ababa</p>
+          <p class="text-sm text-slate-400 mt-3 leading-relaxed">
+            Lead daily pre-business health checks, real-time CBS monitoring (99.9%+ availability), multi-branch balance sheet reconciliations, GL mismatch resolution, and core application workflow architecture.
+          </p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6">
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <h3 class="text-lg font-bold text-white">Junior Core Banking System Officer</h3>
+            <span class="font-mono text-xs text-slate-400">Jan 2025 – Oct 2026</span>
+          </div>
+          <p class="text-sm text-slate-300 font-medium mt-0.5">Amhara Bank S.C. • Addis Ababa</p>
+          <p class="text-sm text-slate-400 mt-3 leading-relaxed">
+            Engineered T24 LOCAL routines, hooks, VERSIONs, and ENQUIRYs (InfoBasic &amp; TAFJ Java L3); built OFS/REST payment switch messaging layers; managed COB &amp; EOD/EOM batch optimizations; delivered L2/L3 RCA support.
+          </p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6">
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <h3 class="text-lg font-bold text-white">IT Trainee &amp; Software Engineering Intern</h3>
+            <span class="font-mono text-xs text-slate-400">2022 – Jan 2025</span>
+          </div>
+          <p class="text-sm text-slate-300 font-medium mt-0.5">Amhara Bank S.C. &amp; Omo Bank S.C.</p>
+          <p class="text-sm text-slate-400 mt-3 leading-relaxed">
+            T24 log analysis, SQL operational reconciliation scripts, and internal banking application debugging (Awarded A+ grade at Omo Bank internship).
           </p>
         </div>
       </div>
 
-      <div>
-        <h2 class="text-xl font-bold text-white mb-6">Honours &amp; Leadership</h2>
-        <ul class="space-y-3 text-sm text-slate-300">
-          <li class="p-4 rounded-xl bg-slate-900/70 border border-slate-800">
-            <span class="text-emerald-400 font-semibold">#HACK40MINCH2023 Hackathon</span> — Solution Builder (Indigitous &amp; Arba Minch University, Apr 2023)
-          </li>
-          <li class="p-4 rounded-xl bg-slate-900/70 border border-slate-800">
-            <span class="text-emerald-400 font-semibold">Certificate of Outstanding Contribution</span> — Arba Minch Science &amp; Technology Club (Jul 2023)
-          </li>
-          <li class="p-4 rounded-xl bg-slate-900/70 border border-slate-800">
-            <span class="text-emerald-400 font-semibold">Certificate of Excellence</span> — Academic Peer Tutor, SAM UP Club (Apr 2023)
-          </li>
-        </ul>
+      <!-- Right Column: Education & Awards -->
+      <div class="lg:col-span-4 space-y-6">
+        <div class="glass-card rounded-2xl p-6 border-emerald-500/20">
+          <div class="font-mono text-xs text-emerald-400">EDUCATION</div>
+          <h3 class="text-lg font-bold text-white mt-2">B.Sc. Software Engineering</h3>
+          <p class="text-sm text-slate-300 mt-1">Arba Minch University (2018 – 2023)</p>
+          <div class="mt-4 inline-block px-3 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/30 font-mono text-xs text-emerald-300">
+            GPA: 3.89 / 4.00 • Great Distinction
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6 space-y-3">
+          <div class="font-mono text-xs text-cyan-400">HONOURS &amp; LEADERSHIP</div>
+          <div class="text-sm text-slate-300">
+            <strong class="text-white">#HACK40MINCH2023</strong> — Solution Builder (Indigitous &amp; AMU)
+          </div>
+          <div class="text-sm text-slate-300">
+            <strong class="text-white">Outstanding Contribution</strong> — AMU Science &amp; Tech Club
+          </div>
+          <div class="text-sm text-slate-300">
+            <strong class="text-white">Excellence Award</strong> — Academic Peer Tutor (SAM UP)
+          </div>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- Contact Footer -->
-  <footer id="contact" class="py-16 border-t border-slate-800">
+  <!-- Contact CTA -->
+  <footer id="contact" class="py-16 border-t border-slate-800/80 bg-slate-950/90">
     <div class="max-w-6xl mx-auto px-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
       <div>
-        <h2 class="text-2xl font-bold text-white">Open to Core Banking &amp; FinTech Opportunities</h2>
-        <p class="text-slate-400 text-sm mt-2">Addis Ketema, Woreda 04, Sefere Selam, Addis Ababa, Ethiopia</p>
+        <div class="font-mono text-xs text-emerald-400 mb-2">// READY TO COLLABORATE</div>
+        <h2 class="text-2xl sm:text-3xl font-bold text-white">Let’s build resilient financial infrastructure.</h2>
+        <p class="text-slate-400 text-sm mt-2">Open to Core Banking Engineering, FinTech Backend &amp; Enterprise Systems Integration roles.</p>
       </div>
-      <div class="flex flex-wrap gap-3 text-sm">
-        <a href="mailto:samuelgesese8@gmail.com" class="px-4 py-2.5 rounded-lg bg-emerald-500 text-slate-950 font-semibold hover:bg-emerald-400 transition">
+      <div class="flex flex-wrap gap-3 font-mono text-xs">
+        <a href="mailto:samuelgesese8@gmail.com" class="px-5 py-3 rounded-xl bg-emerald-500 text-obsidian font-bold hover:bg-emerald-400 transition shadow-lg shadow-emerald-500/20">
           samuelgesese8@gmail.com
         </a>
-        <a href="https://wa.me" target="_blank" class="px-4 py-2.5 rounded-lg bg-slate-900 border border-slate-700 text-white hover:border-emerald-500/50 transition">
-          WhatsApp: +251 932 613 860
+        <a href="https://wa.me" target="_blank" class="px-5 py-3 rounded-xl bg-slate-900 border border-slate-700 text-white hover:border-emerald-500/50 transition">
+          WhatsApp (+251 932 613 860)
         </a>
       </div>
-    </div>
-    <div class="max-w-6xl mx-auto px-6 mt-10 pt-6 border-t border-slate-900 text-xs text-slate-500 flex justify-between">
-      <span>© 2026 Samuel Gesese</span>
-      <span>Built for GitHub Pages (samigithu.github.io)</span>
     </div>
   </footer>
 
+  <!-- Interactive Scripts -->
+  <script>
+    const simulations = {
+      mpsa: {
+        channel: "MPSA Payment Switch",
+        ledger: "Clearing & Settlement GL",
+        latency: "38ms",
+        json: `{
+  "channel": "MPSA_SWITCH",
+  "traceId": "MPSA-9928410",
+  "txnType": "INSTANT_TRANSFER",
+  "debitAcct": "10002948172",
+  "creditAcct": "20008471920",
+  "amount": 12500.00,
+  "currency": "ETB"
+}`,
+        ofs: `FUNDS.TRANSFER,MPSA.SWITCH.V1/I/PROCESS//0,
+SWITCH.USER/*******/,
+TRANSACTION.TYPE::=ACMP,
+DEBIT.ACCT.NO::=10002948172,
+CREDIT.ACCT.NO::=20008471920,
+DEBIT.CURRENCY::=ETB,
+DEBIT.AMOUNT::=12500.00,
+EXT.TRACE.ID::=MPSA-9928410`,
+        res: `{
+  "status": "COMMITTED",
+  "t24Reference": "FT2635789104",
+  "hookValidation": "PASS (Java L3)",
+  "glPosting": "BALANCED",
+  "settlementQueue": "CLEARED"
+}`
+      },
+      ababoost: {
+        channel: "ABA-Boost Utility API",
+        ledger: "Utility Suspense & Fee PL",
+        latency: "44ms",
+        json: `{
+  "channel": "ABABOOST_MOBILE",
+  "billerCode": "EEU_PREPAID",
+  "meterNo": "04192837465",
+  "customerAcct": "10005839201",
+  "amount": 850.00,
+  "currency": "ETB"
+}`,
+        ofs: `FUNDS.TRANSFER,ABABOOST.UTIL.V1/I/PROCESS//0,
+API.GATEWAY/*******/,
+TRANSACTION.TYPE::=ACUT,
+DEBIT.ACCT.NO::=10005839201,
+CREDIT.ACCT.NO::=ETB140220001,
+DEBIT.AMOUNT::=850.00,
+BILLER.REF::=EEU-04192837465`,
+        res: `{
+  "status": "COMMITTED",
+  "t24Reference": "FT2635790412",
+  "suspenseAcct": "ETB140220001",
+  "commissionSplit": "POSTED",
+  "receiptToken": "3910-8842-1094"
+}`
+      },
+      tax: {
+        channel: "Institutional Tax Portal",
+        ledger: "Multi-Branch Tax & VAT GL",
+        latency: "41ms",
+        json: `{
+  "channel": "GOV_TAX_PORTAL",
+  "tin": "0048192034",
+  "taxCategory": "VAT_MONTHLY",
+  "payerAcct": "10007741290",
+  "amount": 48900.50,
+  "branchCode": "ET0010004"
+}`,
+        ofs: `FUNDS.TRANSFER,GOV.TAX.VAT.V1/I/PROCESS//0,
+TAX.OFFICER/*******/,
+TRANSACTION.TYPE::=ACTX,
+DEBIT.ACCT.NO::=10007741290,
+CREDIT.ACCT.NO::=ETB175000009,
+DEBIT.AMOUNT::=48900.50,
+TAX.PAYER.TIN::=0048192034`,
+        res: `{
+  "status": "COMMITTED",
+  "t24Reference": "FT2635791188",
+  "infoBasicRoutine": "V.TAX.CALC.OK",
+  "multiBranchGL": "RECONCILED",
+  "vatReceiptNo": "VAT-2026-88412"
+}`
+      }
+    };
+
+    function runSimulation(key) {
+      const data = simulations[key];
+      document.getElementById('node-channel').textContent = data.channel;
+      document.getElementById('node-ledger').textContent = data.ledger;
+      document.getElementById('sim-latency').textContent = data.latency;
+      document.getElementById('sim-json').textContent = data.json;
+      document.getElementById('sim-ofs').textContent = data.ofs;
+      document.getElementById('sim-res').textContent = data.res;
+
+      document.querySelectorAll('.sim-tab').forEach(btn => {
+        btn.className = "sim-tab px-3.5 py-2 rounded-lg font-mono text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:border-emerald-500/40 transition";
+      });
+      document.getElementById('btn-' + key).className = "sim-tab px-3.5 py-2 rounded-lg font-mono text-xs font-semibold bg-emerald-500 text-obsidian transition";
+    }
+
+    function filterSkills(category) {
+      document.querySelectorAll('.skill-pill').forEach(pill => {
+        if (category === 'all' || pill.dataset.cat === category) {
+          pill.style.display = 'inline-block';
+        } else {
+          pill.style.display = 'none';
+        }
+      });
+
+      document.querySelectorAll('.skill-btn').forEach(btn => {
+        btn.className = "skill-btn px-3 py-1.5 rounded-lg bg-slate-900 text-slate-300 border border-slate-700";
+      });
+      event.target.className = "skill-btn px-3 py-1.5 rounded-lg bg-emerald-500 text-obsidian font-semibold";
+    }
+
+    // Initialize default simulation
+    runSimulation('mpsa');
+  </script>
 </body>
 </html>
