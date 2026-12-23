@@ -572,6 +572,22 @@ i[data-lucide] { display: inline-block; width: 18px; height: 18px; vertical-alig
   letter-spacing: 0.02em;
   box-shadow: inset 0 0 20px -12px rgba(var(--emerald-rgb), 0.7);
   flex-wrap: wrap;
+  cursor: pointer;
+  transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+}
+.status-badge:hover,
+.status-badge:focus-visible {
+  border-color: rgba(var(--emerald-rgb), 0.65);
+  transform: translateY(-1px);
+  box-shadow: inset 0 0 20px -12px rgba(var(--emerald-rgb), 0.7), 0 0 22px -8px rgba(var(--emerald-rgb), 0.45);
+}
+#statusText {
+  display: inline-block;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+#statusText.is-updating {
+  opacity: 0;
+  transform: translateY(-4px);
 }
 .status-dot {
   position: relative;

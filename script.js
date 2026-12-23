@@ -630,6 +630,55 @@
     window.addEventListener('scroll', updateAmbientMode, { passive: true });
   }
 
+  /* ---------- Hero telemetry badge rotator ---------- */
+  const statusBadge = $('#statusBadge');
+  const statusText = $('#statusText');
+  const statusMessages = [
+    'Core Banking Systems | 99.9%+ High Availability',
+    'Temenos IRIS | REST & OData API Integration',
+    'OFS & Payment Switches | Real-Time GL Posting',
+    'Open to Core Banking & FinTech Engineering Roles'
+  ];
+  const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let statusIndex = 0;
+  let statusTimer;
+  let statusSwapTimer;
+
+  function showStatus(index) {
+    if (!statusText) return;
+    statusIndex = (index + statusMessages.length) % statusMessages.length;
+    const update = () => {
+      statusText.textContent = statusMessages[statusIndex];
+      statusText.classList.remove('is-updating');
+    };
+    clearTimeout(statusSwapTimer);
+    if (motionQuery.matches) {
+      update();
+      return;
+    }
+    statusText.classList.add('is-updating');
+    statusSwapTimer = setTimeout(update, 250);
+  }
+
+  function restartStatusTimer() {
+    clearInterval(statusTimer);
+    if (motionQuery.matches) return;
+    statusTimer = setInterval(() => {
+      if (!document.hidden) showStatus(statusIndex + 1);
+    }, 4000);
+  }
+
+  statusBadge?.addEventListener('click', () => {
+    showStatus(statusIndex + 1);
+    restartStatusTimer();
+  });
+  restartStatusTimer();
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) clearInterval(statusTimer);
+    else restartStatusTimer();
+  });
+  motionQuery.addEventListener?.('change', restartStatusTimer);
+
   /* ---------- Misc ---------- */
   const yearEl = $('#year');
   if (yearEl) yearEl.textContent = String(new Date().getFullYear());
