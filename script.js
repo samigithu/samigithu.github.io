@@ -400,7 +400,7 @@
   }
 
   function buildScene() {
-    const GRID = 96;
+    const GRID = 88;
     packets = Array.from({ length: 14 }, (_, i) => ({
       x: Math.random() * W,
       y: Math.round(Math.random() * (H / GRID)) * GRID,
@@ -414,7 +414,7 @@
       phase: Math.random() * Math.PI * 2,
       base: 10 + Math.random() * 26
     }));
-    const words = ['{ }', '</>', 'T24', 'OFS', 'SQL', 'API', 'L3', 'Java', 'InfoBasic', 'JSON', 'git', 'CI/CD', 'REST', 'TAFJ'];
+    const words = ['{ }', '</>', 'T24', 'OFS', 'SQL', 'API', 'IRIS', 'OData', 'JWT', 'L3', 'Java', 'InfoBasic', 'JSON', 'git', 'CI/CD', 'REST', 'TAFJ'];
     tokens = Array.from({ length: 26 }, (_, i) => ({
       text: words[i % words.length],
       x: Math.random() * W,
@@ -448,7 +448,7 @@
 
   function drawT24(t, a, p) {
     if (a < 0.01) return;
-    const GRID = 96;
+    const GRID = 88;
     const line = (col, alpha) => `rgba(${p[col]}, ${alpha * a * p.scale})`;
 
     // Core ledger rail nodes

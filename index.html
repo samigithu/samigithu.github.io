@@ -240,6 +240,8 @@
               <span class="skill-tag">LOCAL Routines</span>
               <span class="skill-tag">Hooks</span>
               <span class="skill-tag">VERSIONs &amp; ENQUIRYs</span>
+              <span class="skill-tag">Temenos IRIS</span>
+              <span class="skill-tag">Temenos Workbench</span>
               <span class="skill-tag">Temenos Design Studio</span>
             </div>
           </article>
@@ -266,6 +268,9 @@
             </div>
             <div class="skill-tags">
               <span class="skill-tag">RESTful APIs</span>
+              <span class="skill-tag">REST / OData APIs</span>
+              <span class="skill-tag">OData</span>
+              <span class="skill-tag">Temenos IRIS</span>
               <span class="skill-tag">SOAP</span>
               <span class="skill-tag">JSON/XML</span>
               <span class="skill-tag">Payment Gateways &amp; Switches</span>
@@ -441,18 +446,20 @@
               <span class="project-type"><i data-lucide="cpu"></i>End-to-End T24 Implementation</span>
             </div>
             <h3>ABA-Boost Mobile Utility &amp; Bill Payment</h3>
-            <p class="project-desc">End-to-end Temenos T24 (TAFJ) core banking implementation for external utility and mobile bill channels. Configured custom accounting rules, transaction codes, internal suspense/settlement accounts, custom VERSIONs, and secure RESTful API gateways (JSON/HTTP), managing SIT/UAT testing, cutover verification, and production go-live for real-time general ledger posting at high transaction throughput.</p>
+            <p class="project-desc">End-to-end Temenos T24 (TAFJ) core banking implementation for external utility and mobile bill channels. Configured custom accounting rules, transaction codes, internal suspense/settlement accounts, and custom VERSIONs, then exposed them alongside ENQUIRYs as secure REST/OData endpoints through Temenos IRIS provider containers. Managed SIT/UAT testing, cutover verification, and production go-live for real-time general ledger posting at high transaction throughput.</p>
             <div class="arch-flow" aria-label="Architecture flow">
               <span class="arch-node">Mobile / Utility Channel</span><span class="arch-arrow">→</span>
-              <span class="arch-node">REST API Gateway</span><span class="arch-arrow">→</span>
-              <span class="arch-node arch-node--core">T24 TAFJ + VERSIONs</span><span class="arch-arrow">→</span>
+              <span class="arch-node">Temenos IRIS Provider</span><span class="arch-arrow">→</span>
+              <span class="arch-node">REST / OData APIs</span><span class="arch-arrow">→</span>
+              <span class="arch-node arch-node--core">T24 TAFJ VERSIONs &amp; ENQUIRYs</span><span class="arch-arrow">→</span>
               <span class="arch-node arch-node--core">Suspense &amp; GL Posting</span>
             </div>
             <div class="project-tags">
               <span class="tech-badge">T24 TAFJ</span>
+              <span class="tech-badge">Temenos IRIS</span>
               <span class="tech-badge">Java L3</span>
               <span class="tech-badge">VERSION/ENQUIRY</span>
-              <span class="tech-badge">REST APIs</span>
+              <span class="tech-badge">REST / OData APIs</span>
               <span class="tech-badge">JSON</span>
               <span class="tech-badge">SQL</span>
             </div>
@@ -465,18 +472,20 @@
               <span class="project-type"><i data-lucide="arrow-left-right"></i>Switch Integration</span>
             </div>
             <h3>MPSA Digital Payment Switch Integration</h3>
-            <p class="project-desc">Full-cycle T24 module &amp; interface implementation integrating the MPSA payment switch. Built T24 service hooks, custom routing logic, and RESTful/OFS endpoints to automate clearing, settlement, and real-time account posting, with structured exception handling and automated reconciliation checks across staging and production.</p>
+            <p class="project-desc">Full-cycle T24 module &amp; interface implementation integrating the MPSA payment switch. Built T24 service hooks and custom routing logic, exposing T24 VERSIONs and ENQUIRYs as REST/OData endpoints via Temenos IRIS provider containers alongside OFS messaging to automate clearing, settlement, and real-time account posting, with structured exception handling and automated reconciliation checks across staging and production.</p>
             <div class="arch-flow" aria-label="Architecture flow">
               <span class="arch-node">MPSA Switch</span><span class="arch-arrow">→</span>
-              <span class="arch-node">OFS / REST</span><span class="arch-arrow">→</span>
-              <span class="arch-node arch-node--core">T24 Hooks</span><span class="arch-arrow">→</span>
+              <span class="arch-node">Temenos IRIS Provider</span><span class="arch-arrow">→</span>
+              <span class="arch-node">REST / OData APIs</span><span class="arch-arrow">→</span>
+              <span class="arch-node arch-node--core">T24 Hooks, VERSIONs &amp; ENQUIRYs</span><span class="arch-arrow">→</span>
               <span class="arch-node arch-node--core">Clearing &amp; Settlement</span>
             </div>
             <div class="project-tags">
               <span class="tech-badge">Temenos T24</span>
+              <span class="tech-badge">Temenos IRIS</span>
               <span class="tech-badge">OFS</span>
               <span class="tech-badge">Java</span>
-              <span class="tech-badge">RESTful APIs</span>
+              <span class="tech-badge">REST / OData APIs</span>
               <span class="tech-badge">Clearing &amp; Settlement</span>
             </div>
           </article>
@@ -606,8 +615,7 @@
                   <span class="ref-name">Dr. Mohammed Abebe Yimer (PhD)</span>
                   <span class="ref-role">Assistant Professor, Computing &amp; Software Engineering, AMIT, Arba Minch University</span>
                   <div class="ref-links">
-                    <a class="ref-link" href="mailto:mohammed.abebe@amu.edu.et"><i data-lucide="mail"></i>mohammed.abebe@amu.edu.et</a>
-                    <a class="ref-link" href="tel:+251909891153"><i data-lucide="phone"></i>(+251) 909891153</a>
+                    <span class="ref-link ref-link--note">Contact details available upon request</span>
                   </div>
                 </figcaption>
               </figure>
@@ -622,8 +630,7 @@
                   <span class="ref-name">Mikiyas Bayew (M.Sc.)</span>
                   <span class="ref-role">Lecturer, Faculty of Computing and Software Engineering, Arba Minch University</span>
                   <div class="ref-links">
-                    <a class="ref-link" href="mailto:mikibayu2230@gmail.com"><i data-lucide="mail"></i>mikibayu2230@gmail.com</a>
-                    <a class="ref-link" href="tel:+251912272192"><i data-lucide="phone"></i>(+251) 912272192</a>
+                    <span class="ref-link ref-link--note">Contact details available upon request</span>
                   </div>
                 </figcaption>
               </figure>

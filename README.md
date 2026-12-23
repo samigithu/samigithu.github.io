@@ -6,6 +6,7 @@ Software Engineer specializing in high-availability enterprise financial infrast
 
 [![Core Banking](https://img.shields.io/badge/Core_Banking_Systems-99.9%2B%25_HA-10B981?style=for-the-badge)](https://samigithu.github.io/)
 [![Temenos T24](https://img.shields.io/badge/Temenos_Transact-TAFJ%20%7C%20TAFC-38BDF8?style=for-the-badge)](https://samigithu.github.io/#skills)
+[![Temenos IRIS](https://img.shields.io/badge/Temenos_IRIS-REST%20%2F%20OData%20APIs-A78BFA?style=for-the-badge)](https://samigithu.github.io/#projects)
 [![GPA](https://img.shields.io/badge/B.Sc._GPA-3.89%20%2F%204.00-10B981?style=for-the-badge)](https://samigithu.github.io/#education)
 [![Location](https://img.shields.io/badge/Addis_Ababa-Ethiopia-334155?style=for-the-badge)](https://samigithu.github.io/#contact)
 
@@ -98,7 +99,7 @@ At Amhara Bank, I lead daily pre-business health checks, multi-branch balance sh
                                       ▼
 ┌──────────────────────────────────────────────────────────────────────────┐
 │  2. INTEGRATION LAYER                                                    │
-│  REST API Gateway · T24 Service Hooks · Custom Routing                   │
+│  Temenos IRIS (REST / OData) · T24 Service Hooks · Custom Routing        │
 └──────────────────────────────────────────────────────────────────────────┘
                                       │
                                       │ OFS Messaging · Java L3
@@ -166,18 +167,18 @@ At Amhara Bank, I lead daily pre-business health checks, multi-branch balance sh
 <details open>
 <summary><b>ABA-Boost Mobile Utility &amp; Bill Payment</b> · <i>Jun 2026 – Present</i></summary>
 
-End-to-end Temenos T24 (TAFJ) core banking implementation for external utility and mobile bill payment channels. Configured core accounting rules, transaction codes, internal suspense/settlement accounts, custom VERSIONs, and secure RESTful API gateways (JSON/HTTP). Managed SIT/UAT testing, cutover verification, and production go-live for real-time general ledger posting and high transaction throughput.
+End-to-end Temenos T24 (TAFJ) core banking implementation for external utility and mobile bill payment channels. Configured core accounting rules, transaction codes, internal suspense/settlement accounts, and custom VERSIONs, then exposed them alongside ENQUIRYs as secure REST/OData endpoints through Temenos IRIS provider containers. Managed SIT/UAT testing, cutover verification, and production go-live for real-time general ledger posting and high transaction throughput.
 
-**Tech Stack:** `T24 TAFJ` · `Java L3` · `VERSION/ENQUIRY` · `REST APIs` · `JSON` · `SQL`
+**Tech Stack:** `T24 TAFJ` · `Temenos IRIS` · `Java L3` · `VERSION/ENQUIRY` · `REST / OData APIs` · `JSON` · `SQL`
 
 </details>
 
 <details>
 <summary><b>MPSA Digital Payment Switch Integration</b> · <i>Jul 2025 – Aug 2025</i></summary>
 
-Full-cycle T24 module & interface implementation integrating the MPSA digital payment switch. Built T24 service hooks, custom routing logic, and RESTful/OFS endpoints automating clearing, settlement, and real-time account posting. Implemented structured exception handling and automated reconciliation checks across staging and production.
+Full-cycle T24 module & interface implementation integrating the MPSA digital payment switch. Built T24 service hooks and custom routing logic, exposing T24 VERSIONs and ENQUIRYs as REST/OData endpoints via Temenos IRIS provider containers alongside OFS messaging to automate clearing, settlement, and real-time account posting. Implemented structured exception handling and automated reconciliation checks across staging and production.
 
-**Tech Stack:** `Temenos T24` · `OFS` · `Java` · `RESTful APIs` · `Clearing & Settlement`
+**Tech Stack:** `Temenos T24` · `Temenos IRIS` · `OFS` · `Java` · `REST / OData APIs` · `Clearing & Settlement`
 
 </details>
 
@@ -240,7 +241,7 @@ Architected and implemented an end-to-end ERP application digitizing production 
 
 > "I know Samuel Gesese Roba from his time at the Faculty of Computer and Software Engineering at Arba Minch University, where he graduated in 2022/23 (2015 E.C.) as one of the top students in his cohort. Having taught him an introductory course on robotics, I found him to be highly diligent, eager to acquire new knowledge, and adept at bringing forward innovative ideas to address technical challenges within his coursework and projects. He maintained excellent relationships with both his peers and the academic staff, and he demonstrated outstanding research potential in the field of Software Engineering. I highly recommend him for any professional position or higher education opportunity in Software Engineering or related fields."
 
-📧 [mohammed.abebe@amu.edu.et](mailto:mohammed.abebe@amu.edu.et) · 📞 [(+251) 909891153](tel:+251909891153)
+*Direct contact details available upon request.*
 
 </details>
 
@@ -249,7 +250,7 @@ Architected and implemented an end-to-end ERP application digitizing production 
 
 > "I first came to know Samuel Gesese Roba when he was a student at Arba Minch University, where I taught him courses including 'Software Testing,' 'Web Services,' and 'Seminar in Software Engineering.' Throughout his studies, he demonstrated remarkable competence and possessed exceptional skills in communication, leadership, and balancing teamwork with individual tasks. Known for his pleasant and friendly demeanor, Samuel has proven to be reliable, responsible, and deeply committed to his work—an individual fully capable of fulfilling any professional responsibility. I highly recommend him for future educational opportunities as well as professional roles."
 
-📧 [mikibayu2230@gmail.com](mailto:mikibayu2230@gmail.com) · 📞 [(+251) 912272192](tel:+251912272192)
+*Direct contact details available upon request.*
 
 </details>
 
