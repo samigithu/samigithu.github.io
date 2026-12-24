@@ -2,11 +2,15 @@
    Samuel Gesese Roba — Portfolio static server with File IO visitor tracking
    Zero dependencies (Node.js built-ins only). Logs one JSON object per visit
    to visitors.log: { "time": ISO timestamp, "page": path, "ip": client IP }
+   Aggregate total is restored from visitor-baseline.json on startup so the
+   count survives Render's ephemeral filesystem / idle spin-down.
 
-   API contract:
+   API contract (CORS limited to ALLOWED_ORIGINS):
+     GET  /health       -> 200 { status: "ok", count: number }   (no logging)
      GET  /api/visitors -> 200 { count: number, latest: Visit[] }
      POST /api/visit    -> 200 { count: number } | 400 { error: string }
                            Body: { "page": "/#projects" }
+     OPTIONS /api/*     -> 204 (preflight)
    ========================================================================== */
 
 'use strict';
@@ -17,8 +21,18 @@ const path = require('path');
 
 const ROOT = __dirname;
 const LOG_FILE = path.join(ROOT, 'visitors.log');
+const BASELINE_FILE = path.join(ROOT, 'visitor-baseline.json');
 const HOST = process.env.HOST || '127.0.0.1';
 const PORT = Number(process.env.PORT) || 4173;
+const BASELINE_URL = process.env.BASELINE_URL || '';
+const ALLOWED_ORIGINS = new Set(
+  (process.env.ALLOWED_ORIGINS || 'https://samigithu.github.io')
+    .split(',')
+    .map((value) => value.trim())
+    .filter(Boolean)
+);
+
+let baseline = 0;
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -53,6 +67,43 @@ function sanitizePage(value) {
   return clean;
 }
 
+function parseBaseline(text) {
+  try {
+    const count = Number(JSON.parse(text.replace(/^\uFEFF/, '')).count);
+    return Number.isFinite(count) && count >= 0 ? Math.floor(count) : 0;
+  } catch {
+    return 0;
+  }
+}
+
+async function loadBaseline() {
+  if (BASELINE_URL) {
+    try {
+      const res = await fetch(BASELINE_URL, { signal: AbortSignal.timeout(2500) });
+      if (res.ok) return parseBaseline(await res.text());
+    } catch (err) {
+      console.error('Remote baseline fetch failed, using local file:', err.message);
+    }
+  }
+  try {
+    return parseBaseline(fs.readFileSync(BASELINE_FILE, 'utf8'));
+  } catch {
+    return 0;
+  }
+}
+
+function corsHeaders(req) {
+  const origin = req.headers.origin;
+  if (!origin) return {};
+  let url;
+  try { url = new URL(origin); } catch { return null; }
+  const isSelf = Boolean(req.headers.host && url.host === req.headers.host);
+  const isLocalDev = /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(url.host)
+    && (url.protocol === 'http:' || url.protocol === 'https:');
+  if (!isSelf && !isLocalDev && !ALLOWED_ORIGINS.has(origin)) return null;
+  return { 'Access-Control-Allow-Origin': origin, Vary: 'Origin' };
+}
+
 // File IO: append one visit record per line (JSON Lines format)
 function logVisit(page, ip, done) {
   const record = { time: new Date().toISOString(), page, ip };
@@ -77,20 +128,45 @@ function readVisits() {
   }, []);
 }
 
-function sendJson(res, status, payload) {
+function totalCount() {
+  return baseline + readVisits().length;
+}
+
+function sendJson(res, status, payload, extraHeaders = {}) {
   const body = JSON.stringify(payload);
   res.writeHead(status, {
     'Content-Type': MIME['.json'],
     'Content-Length': Buffer.byteLength(body),
-    'Cache-Control': 'no-store'
+    'Cache-Control': 'no-store',
+    ...extraHeaders
   });
   res.end(body);
 }
 
 function handleApi(req, res, pathname) {
+  const cors = corsHeaders(req);
+  if (!cors) return sendJson(res, 403, { error: 'Origin not allowed' });
+
+  if (req.method === 'OPTIONS') {
+    res.writeHead(204, {
+      'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type',
+      'Access-Control-Max-Age': '600',
+      ...cors
+    });
+    return res.end();
+  }
+
+  if (pathname === '/health' && req.method === 'GET') {
+    return sendJson(res, 200, { status: 'ok', count: totalCount() }, cors);
+  }
+
   if (pathname === '/api/visitors' && req.method === 'GET') {
     const visits = readVisits();
-    return sendJson(res, 200, { count: visits.length, latest: visits.slice(-5).reverse() });
+    return sendJson(res, 200, {
+      count: totalCount(),
+      latest: visits.slice(-5).reverse()
+    }, cors);
   }
 
   if (pathname === '/api/visit' && req.method === 'POST') {
@@ -102,18 +178,18 @@ function handleApi(req, res, pathname) {
     req.on('end', () => {
       let data = {};
       try { data = body ? JSON.parse(body) : {}; } catch {
-        return sendJson(res, 400, { error: 'Invalid JSON body' });
+        return sendJson(res, 400, { error: 'Invalid JSON body' }, cors);
       }
       const page = sanitizePage(data.page);
-      if (!page) return sendJson(res, 400, { error: 'page must be a path starting with "/"' });
+      if (!page) return sendJson(res, 400, { error: 'page must be a path starting with "/"' }, cors);
       logVisit(page, clientIp(req), () => {
-        sendJson(res, 200, { count: readVisits().length });
+        sendJson(res, 200, { count: totalCount() }, cors);
       });
     });
     return;
   }
 
-  return sendJson(res, 404, { error: 'Not found' });
+  return sendJson(res, 404, { error: 'Not found' }, cors);
 }
 
 function serveStatic(req, res, pathname) {
@@ -152,13 +228,18 @@ const server = http.createServer((req, res) => {
     return sendJson(res, 400, { error: 'Invalid request URL' });
   }
 
-  if (pathname.startsWith('/api/')) return handleApi(req, res, pathname);
+  if (pathname.startsWith('/api/') || pathname === '/health') {
+    return handleApi(req, res, pathname);
+  }
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     return sendJson(res, 405, { error: 'Method not allowed' });
   }
   serveStatic(req, res, pathname);
 });
 
-server.listen(PORT, HOST, () => {
-  console.log(`Portfolio running at http://${HOST}:${PORT} (visitor log: ${LOG_FILE})`);
+loadBaseline().then((count) => {
+  baseline = count;
+  server.listen(PORT, HOST, () => {
+    console.log(`Portfolio running at http://${HOST}:${PORT} (baseline: ${baseline}, log: ${LOG_FILE})`);
+  });
 });

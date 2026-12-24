@@ -1,0 +1,28 @@
+# Render Blueprint — free Node backend for File IO visitor tracking
+# The portfolio itself stays on GitHub Pages (https://samigithu.github.io);
+# this service serves the same files and provides the CORS-enabled visit API.
+# Deploy: https://render.com/deploy?repo=https://github.com/samigithu/samigithu.github.io
+services:
+  - type: web
+    name: samigithu-portfolio
+    runtime: node
+    plan: free
+    region: oregon
+    repo: https://github.com/samigithu/samigithu.github.io
+    branch: main
+    buildCommand: echo "No dependencies to install"
+    startCommand: node server.js
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    buildFilter:
+      ignoredPaths:
+        - visitor-baseline.json
+        - visitors.log
+        - README.md
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: ALLOWED_ORIGINS
+        value: https://samigithu.github.io
+      - key: BASELINE_URL
+        value: https://raw.githubusercontent.com/samigithu/samigithu.github.io/main/visitor-baseline.json

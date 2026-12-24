@@ -272,4 +272,27 @@ Architected and implemented an end-to-end ERP application digitizing production 
 
 ---
 
+## Visitor Tracking (GitHub Pages + Render)
+
+The portfolio stays on **GitHub Pages** at [samigithu.github.io](https://samigithu.github.io/). A free, zero-dependency **Node.js** service on Render runs `server.js` and records each visit with real **File IO** (`visitors.log`, JSON Lines: ISO timestamp, page path, client IP). The GitHub Pages page reports visits to that service through a CORS-enabled API and shows the live total in the footer.
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/samigithu/samigithu.github.io)
+
+**Setup**
+1. Click the button above (or in Render Dashboard choose *New → Blueprint*) and connect `https://github.com/samigithu/samigithu.github.io` on branch `main`.
+2. Keep the service name **`samigithu-portfolio`** so its URL is `https://samigithu-portfolio.onrender.com`. If you change the name, update `<meta name="tracking-api">` in `index.html` and the URL in `.github/workflows/sync-visitor-baseline.yml`.
+3. The Blueprint sets `HOST=0.0.0.0`, `ALLOWED_ORIGINS=https://samigithu.github.io`, `healthCheckPath: /health`, and starts with `node server.js` on the **Free** plan.
+
+**API contract**
+
+| Endpoint | Description |
+| :--- | :--- |
+| `GET /health` | `{ status: "ok", count }` — Render health check, no logging |
+| `GET /api/visitors` | `{ count, latest }` — read-only total and last 5 visits |
+| `POST /api/visit` | Body `{ "page": "/#projects" }` → `{ count }` — appends a visit |
+
+**Free-tier notes:** Render's Free web service has an ephemeral filesystem and spins down after 15 minutes idle (~1 minute cold start), so the detailed IP log resets on restart. A GitHub Actions workflow (every 6 hours, using the built-in `GITHUB_TOKEN`) saves only the aggregate count to `visitor-baseline.json` (no IPs are ever committed); the server restores that baseline on startup. Locally, run `node server.js` and open `http://127.0.0.1:4173`.
+
+---
+
 **[⬆ Back to Top](#samuel-gesese-roba)**

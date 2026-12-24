@@ -679,11 +679,16 @@
   });
   motionQuery.addEventListener?.('change', restartStatusTimer);
 
-  /* ---------- Visitor tracking via File IO API (local server only) ---------- */
-  async function initVisitorTracking() {
+  /* ---------- Visitor tracking via Render File IO API ---------- */
+  function initVisitorTracking() {
     const badge = $('#visitorCount');
     const totalEl = $('#visitorTotal');
-    if (!badge || !totalEl || location.hostname.endsWith('github.io')) return;
+    if (!badge || !totalEl) return;
+
+    const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+    const meta = $('meta[name="tracking-api"]')?.content || '';
+    const apiBase = isLocal ? '' : meta.replace(/\/+$/, '');
+    if (!isLocal && !apiBase) return;
 
     const renderCount = (count) => {
       if (!Number.isFinite(count)) return;
@@ -691,26 +696,32 @@
       badge.hidden = false;
     };
 
-    try {
-      const res = await fetch('/api/visitors', { cache: 'no-store' });
+    const postVisit = async (page) => {
+      const res = await fetch(`${apiBase}/api/visit`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ page })
+      });
       if (!res.ok) return;
-      const data = await res.json();
-      renderCount(data.count);
-    } catch { return; } /* static hosting without the tracking API */
+      renderCount((await res.json()).count);
+    };
+
+    // GitHub Pages logs through the CORS-enabled Render backend; the local
+    // server already logs HTML requests, so it only reads the count on load.
+    const initial = isLocal
+      ? fetch(`${apiBase}/api/visitors`, { cache: 'no-store' })
+          .then((res) => res.ok && res.json().then((data) => renderCount(data.count)))
+      : postVisit(`${location.pathname}${location.hash}`);
+    initial.catch(() => {
+      /* Render may be spinning up from a cold start; page stays usable */
+    });
 
     let lastPage = `${location.pathname}${location.hash}`;
     window.addEventListener('hashchange', async () => {
       const page = `${location.pathname}${location.hash}`;
       if (page === lastPage) return;
       lastPage = page;
-      try {
-        const res = await fetch('/api/visit', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ page })
-        });
-        if (res.ok) renderCount((await res.json()).count);
-      } catch { /* logging is best-effort */ }
+      try { await postVisit(page); } catch { /* logging is best-effort */ }
     });
   }
   initVisitorTracking();
