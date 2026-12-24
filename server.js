@@ -5,13 +5,15 @@
      { "time": ISO timestamp, "page": path, "ip": client IP,
        "country": country name, "code": ISO-2, "flag": emoji }
    Country is resolved from the IP via free ipwho.is API with on-disk cache.
-   Aggregate total + country counts are restored from visitor-baseline.json
-   so they survive Render's ephemeral filesystem / idle spin-down.
+   One visit per IP is counted within VISITOR_WINDOW_MS (default 30 min) so
+   refreshes, tab reloads, section navigation, and bursts do not inflate the
+   total. Aggregate total + country counts are restored from
+   visitor-baseline.json so they survive Render's ephemeral filesystem.
 
    API contract (CORS limited to ALLOWED_ORIGINS):
      GET  /health       -> 200 { status: "ok", count: number }   (no logging)
      GET  /api/visitors -> 200 { count, latest, countries }
-     POST /api/visit    -> 200 { count, country, code, flag, countries }
+     POST /api/visit    -> 200 { count, country, code, flag, countries, counted }
                         | 400 { error: string }
                            Body: { "page": "/#projects" }
      OPTIONS /api/*     -> 204 (preflight)
@@ -27,10 +29,12 @@ const ROOT = __dirname;
 const LOG_FILE = path.join(ROOT, 'visitors.log');
 const BASELINE_FILE = path.join(ROOT, 'visitor-baseline.json');
 const GEO_CACHE_FILE = path.join(ROOT, 'geo-cache.json');
+const SESSIONS_FILE = path.join(ROOT, 'visitor-sessions.json');
 const HOST = process.env.HOST || '127.0.0.1';
 const PORT = Number(process.env.PORT) || 4173;
 const BASELINE_URL = process.env.BASELINE_URL || '';
 const GEO_API = process.env.GEO_API || 'https://ipwho.is';
+const VISITOR_WINDOW_MS = Math.max(1000, Number(process.env.VISITOR_WINDOW_MS) || 30 * 60 * 1000);
 const ALLOWED_ORIGINS = new Set(
   (process.env.ALLOWED_ORIGINS || 'https://samigithu.github.io')
     .split(',')
@@ -41,6 +45,7 @@ const ALLOWED_ORIGINS = new Set(
 let baseline = 0;
 let baselineCountries = new Map();
 const geoCache = new Map();
+const recentVisitors = new Map();
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -134,6 +139,43 @@ function saveGeoCache() {
   });
 }
 
+function loadSessions() {
+  const data = parseJsonFile(SESSIONS_FILE);
+  if (!data || typeof data !== 'object') return;
+  const now = Date.now();
+  for (const [ip, seenAt] of Object.entries(data)) {
+    const ts = Number(seenAt);
+    if (Number.isFinite(ts) && now - ts < VISITOR_WINDOW_MS) recentVisitors.set(ip, ts);
+  }
+}
+
+function saveSessions() {
+  fs.writeFile(SESSIONS_FILE, JSON.stringify(Object.fromEntries(recentVisitors)), 'utf8', (err) => {
+    if (err) console.error('Visitor sessions write failed:', err.message);
+  });
+}
+
+// Mark the IP as seen immediately to avoid concurrent requests slipping through
+function isDuplicateVisit(ip) {
+  if (!ip || ip === 'unknown') return false;
+  const now = Date.now();
+  const last = recentVisitors.get(ip);
+  if (last !== undefined && now - last < VISITOR_WINDOW_MS) return true;
+  if (recentVisitors.size > 10000) {
+    for (const [key, ts] of recentVisitors) {
+      if (now - ts >= VISITOR_WINDOW_MS) recentVisitors.delete(key);
+    }
+  }
+  recentVisitors.set(ip, now);
+  saveSessions();
+  return false;
+}
+
+function isBotOrProbe(req) {
+  const ua = String(req.headers['user-agent'] || '');
+  return !ua || /render|uptime|monitor|healthcheck|statuspage/i.test(ua);
+}
+
 function flagFromCode(code) {
   if (!/^[A-Z]{2}$/.test(String(code || ''))) return '🌐';
   return String.fromCodePoint(...[...code].map((c) => 0x1F1E6 + c.charCodeAt(0) - 65));
@@ -185,13 +227,18 @@ function corsHeaders(req) {
   return { 'Access-Control-Allow-Origin': origin, Vary: 'Origin' };
 }
 
-// File IO: append one visit record per line (JSON Lines format)
-function logVisit(page, ip, done) {
-  return lookupCountry(ip).then((geo) => {
+// File IO: append one unique visit per IP per window (JSON Lines format)
+function recordVisit(req, page, done) {
+  const ip = clientIp(req);
+  if (isBotOrProbe(req) || isDuplicateVisit(ip)) {
+    if (typeof done === 'function') done(null, ip);
+    return;
+  }
+  lookupCountry(ip).then((geo) => {
     const record = { time: new Date().toISOString(), page, ip, ...geo };
     fs.appendFile(LOG_FILE, `${JSON.stringify(record)}\n`, 'utf8', (err) => {
       if (err) console.error('Visitor log write failed:', err.message);
-      if (typeof done === 'function') done(geo);
+      if (typeof done === 'function') done(geo, ip);
     });
   });
 }
@@ -284,11 +331,12 @@ function handleApi(req, res, pathname) {
       }
       const page = sanitizePage(data.page);
       if (!page) return sendJson(res, 400, { error: 'page must be a path starting with "/"' }, cors);
-      logVisit(page, clientIp(req), (geo) => {
+      recordVisit(req, page, (geo, ip) => {
         sendJson(res, 200, {
           count: totalCount(),
-          ...geo,
-          countries: countrySummary()
+          ...(geo || geoCache.get(ip) || { country: '', code: '', flag: '🌐' }),
+          countries: countrySummary(),
+          counted: Boolean(geo)
         }, cors);
       });
     });
@@ -313,7 +361,7 @@ function serveStatic(req, res, pathname) {
     }
 
     if (req.method === 'GET' && path.extname(filePath) === '.html') {
-      logVisit(pathname, clientIp(req));
+      recordVisit(req, pathname);
     }
 
     res.writeHead(200, {
@@ -344,8 +392,9 @@ const server = http.createServer((req, res) => {
 });
 
 loadGeoCache();
+loadSessions();
 loadBaseline().then(() => {
   server.listen(PORT, HOST, () => {
-    console.log(`Portfolio running at http://${HOST}:${PORT} (baseline: ${baseline}, log: ${LOG_FILE})`);
+    console.log(`Portfolio running at http://${HOST}:${PORT} (window: ${VISITOR_WINDOW_MS}ms, baseline: ${baseline}, log: ${LOG_FILE})`);
   });
 });

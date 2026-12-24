@@ -715,26 +715,31 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ page })
       });
-      if (!res.ok) return;
+      if (!res.ok) return false;
       renderStats(await res.json());
+      return true;
     };
 
-    // GitHub Pages logs through the CORS-enabled Render backend; the local
-    // server already logs HTML requests, so it only reads the count on load.
+    const readStats = () => fetch(`${apiBase}/api/visitors`, { cache: 'no-store' })
+      .then((res) => res.ok && res.json().then(renderStats));
+
+    const visitKey = 'sg-visit-logged';
+    const alreadyLogged = () => {
+      try { return sessionStorage.getItem(visitKey) === '1'; } catch { return false; }
+    };
+    const markLogged = () => {
+      try { sessionStorage.setItem(visitKey, '1'); } catch { /* storage blocked */ }
+    };
+
+    // Log once per tab (server dedupes by IP/window too); refreshes and section
+    // navigation only read the current total. The local server already logs HTML.
     const initial = isLocal
-      ? fetch(`${apiBase}/api/visitors`, { cache: 'no-store' })
-          .then((res) => res.ok && res.json().then(renderStats))
-      : postVisit(`${location.pathname}${location.hash}`);
+      ? readStats()
+      : alreadyLogged()
+        ? readStats()
+        : postVisit(`${location.pathname}${location.hash}`).then((ok) => { if (ok) markLogged(); });
     initial.catch(() => {
       /* Render may be spinning up from a cold start; page stays usable */
-    });
-
-    let lastPage = `${location.pathname}${location.hash}`;
-    window.addEventListener('hashchange', async () => {
-      const page = `${location.pathname}${location.hash}`;
-      if (page === lastPage) return;
-      lastPage = page;
-      try { await postVisit(page); } catch { /* logging is best-effort */ }
     });
   }
   initVisitorTracking();

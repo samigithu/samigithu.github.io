@@ -19,6 +19,7 @@ services:
         - visitor-baseline.json
         - visitors.log
         - geo-cache.json
+        - visitor-sessions.json
         - README.md
     envVars:
       - key: HOST

@@ -289,7 +289,9 @@ The portfolio stays on **GitHub Pages** at [samigithu.github.io](https://samigit
 | :--- | :--- |
 | `GET /health` | `{ status: "ok", count }` — Render health check, no logging |
 | `GET /api/visitors` | `{ count, latest, countries }` — read-only total, last 5 visits, flag breakdown |
-| `POST /api/visit` | Body `{ "page": "/#projects" }` → `{ count, country, code, flag, countries }` — resolves IP country and appends a visit |
+| `POST /api/visit` | Body `{ "page": "/#projects" }` → `{ count, country, code, flag, countries, counted }` — resolves IP country and appends a unique visit |
+
+**Duplicate protection:** One visit per IP is counted within `VISITOR_WINDOW_MS` (default `30` minutes, configurable env var), tracked locally in gitignored `visitor-sessions.json`. Refreshes, extra tabs, section navigation, and rapid bursts from the same IP return `counted: false` without changing the total. Empty/default bot or Render health-probe user agents are ignored.
 
 **Free-tier notes:** Render's Free web service has an ephemeral filesystem and spins down after 15 minutes idle (~1 minute cold start), so the detailed IP log and geo cache reset on restart. A GitHub Actions workflow (every 6 hours, using the built-in `GITHUB_TOKEN`) saves only the aggregate count and country-flag breakdown to `visitor-baseline.json` (no IPs are ever committed); the server restores that baseline on startup. Locally, run `node server.js` and open `http://127.0.0.1:4173`.
 
