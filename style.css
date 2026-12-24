@@ -1540,6 +1540,13 @@ a.ref-link:hover { border-color: var(--cyan); color: var(--emerald); }
 .footer-links a { display: inline-flex; align-items: center; gap: 6px; transition: color 0.2s ease; }
 .footer-links a:hover { color: var(--emerald); }
 .footer-links svg { width: 14px; height: 14px; }
+.visitor-count {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted-soft);
+}
+.visitor-count strong { color: var(--emerald); font-weight: 700; }
 
 /* Toast */
 .toast {

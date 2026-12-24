@@ -679,6 +679,42 @@
   });
   motionQuery.addEventListener?.('change', restartStatusTimer);
 
+  /* ---------- Visitor tracking via File IO API (local server only) ---------- */
+  async function initVisitorTracking() {
+    const badge = $('#visitorCount');
+    const totalEl = $('#visitorTotal');
+    if (!badge || !totalEl || location.hostname.endsWith('github.io')) return;
+
+    const renderCount = (count) => {
+      if (!Number.isFinite(count)) return;
+      totalEl.textContent = count.toLocaleString();
+      badge.hidden = false;
+    };
+
+    try {
+      const res = await fetch('/api/visitors', { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      renderCount(data.count);
+    } catch { return; } /* static hosting without the tracking API */
+
+    let lastPage = `${location.pathname}${location.hash}`;
+    window.addEventListener('hashchange', async () => {
+      const page = `${location.pathname}${location.hash}`;
+      if (page === lastPage) return;
+      lastPage = page;
+      try {
+        const res = await fetch('/api/visit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ page })
+        });
+        if (res.ok) renderCount((await res.json()).count);
+      } catch { /* logging is best-effort */ }
+    });
+  }
+  initVisitorTracking();
+
   /* ---------- Misc ---------- */
   const yearEl = $('#year');
   if (yearEl) yearEl.textContent = String(new Date().getFullYear());
