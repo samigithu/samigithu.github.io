@@ -1,14 +1,18 @@
 /* ==========================================================================
    Samuel Gesese Roba — Portfolio static server with File IO visitor tracking
    Zero dependencies (Node.js built-ins only). Logs one JSON object per visit
-   to visitors.log: { "time": ISO timestamp, "page": path, "ip": client IP }
-   Aggregate total is restored from visitor-baseline.json on startup so the
-   count survives Render's ephemeral filesystem / idle spin-down.
+   to visitors.log (JSON Lines):
+     { "time": ISO timestamp, "page": path, "ip": client IP,
+       "country": country name, "code": ISO-2, "flag": emoji }
+   Country is resolved from the IP via free ipwho.is API with on-disk cache.
+   Aggregate total + country counts are restored from visitor-baseline.json
+   so they survive Render's ephemeral filesystem / idle spin-down.
 
    API contract (CORS limited to ALLOWED_ORIGINS):
      GET  /health       -> 200 { status: "ok", count: number }   (no logging)
-     GET  /api/visitors -> 200 { count: number, latest: Visit[] }
-     POST /api/visit    -> 200 { count: number } | 400 { error: string }
+     GET  /api/visitors -> 200 { count, latest, countries }
+     POST /api/visit    -> 200 { count, country, code, flag, countries }
+                        | 400 { error: string }
                            Body: { "page": "/#projects" }
      OPTIONS /api/*     -> 204 (preflight)
    ========================================================================== */
@@ -22,9 +26,11 @@ const path = require('path');
 const ROOT = __dirname;
 const LOG_FILE = path.join(ROOT, 'visitors.log');
 const BASELINE_FILE = path.join(ROOT, 'visitor-baseline.json');
+const GEO_CACHE_FILE = path.join(ROOT, 'geo-cache.json');
 const HOST = process.env.HOST || '127.0.0.1';
 const PORT = Number(process.env.PORT) || 4173;
 const BASELINE_URL = process.env.BASELINE_URL || '';
+const GEO_API = process.env.GEO_API || 'https://ipwho.is';
 const ALLOWED_ORIGINS = new Set(
   (process.env.ALLOWED_ORIGINS || 'https://samigithu.github.io')
     .split(',')
@@ -33,6 +39,8 @@ const ALLOWED_ORIGINS = new Set(
 );
 
 let baseline = 0;
+let baselineCountries = new Map();
+const geoCache = new Map();
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -67,28 +75,101 @@ function sanitizePage(value) {
   return clean;
 }
 
-function parseBaseline(text) {
+function parseJsonFile(file) {
   try {
-    const count = Number(JSON.parse(text.replace(/^\uFEFF/, '')).count);
-    return Number.isFinite(count) && count >= 0 ? Math.floor(count) : 0;
+    return JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
   } catch {
-    return 0;
+    return null;
   }
 }
 
-async function loadBaseline() {
-  if (BASELINE_URL) {
+function loadBaseline() {
+  const apply = (data) => {
+    const count = Number(data?.count);
+    baseline = Number.isFinite(count) && count >= 0 ? Math.floor(count) : 0;
+    baselineCountries = new Map();
+    if (Array.isArray(data?.countries)) {
+      for (const item of data.countries) {
+        if (!/^[A-Z]{2}$/.test(String(item?.code || ''))) continue;
+        baselineCountries.set(item.code, {
+          code: item.code,
+          country: String(item.country || ''),
+          flag: String(item.flag || flagFromCode(item.code)),
+          count: Math.max(0, Math.floor(Number(item.count) || 0))
+        });
+      }
+    }
+  };
+
+  const applyRemote = async () => {
+    if (!BASELINE_URL) return false;
     try {
       const res = await fetch(BASELINE_URL, { signal: AbortSignal.timeout(2500) });
-      if (res.ok) return parseBaseline(await res.text());
+      if (!res.ok) return false;
+      apply(await res.json());
+      return true;
     } catch (err) {
       console.error('Remote baseline fetch failed, using local file:', err.message);
+      return false;
     }
+  };
+
+  return applyRemote().then((ok) => {
+    if (!ok) apply(parseJsonFile(BASELINE_FILE));
+  });
+}
+
+function loadGeoCache() {
+  const data = parseJsonFile(GEO_CACHE_FILE);
+  if (!data || typeof data !== 'object') return;
+  for (const [ip, entry] of Object.entries(data)) {
+    if (entry && typeof entry === 'object') geoCache.set(ip, entry);
   }
+}
+
+function saveGeoCache() {
+  if (geoCache.size > 5000) geoCache.delete(geoCache.keys().next().value);
+  fs.writeFile(GEO_CACHE_FILE, JSON.stringify(Object.fromEntries(geoCache)), 'utf8', (err) => {
+    if (err) console.error('Geo cache write failed:', err.message);
+  });
+}
+
+function flagFromCode(code) {
+  if (!/^[A-Z]{2}$/.test(String(code || ''))) return '🌐';
+  return String.fromCodePoint(...[...code].map((c) => 0x1F1E6 + c.charCodeAt(0) - 65));
+}
+
+function isPrivateIp(ip) {
+  return !ip || ip === 'unknown' || ip === '::1' || ip.startsWith('127.')
+    || ip.startsWith('10.') || ip.startsWith('192.168.')
+    || /^172\.(1[6-9]|2\d|3[01])\./.test(ip)
+    || ip.startsWith('fc') || ip.startsWith('fd') || ip.startsWith('fe80:');
+}
+
+async function lookupCountry(ip) {
+  const unknown = { country: '', code: '', flag: '🌐' };
+  if (isPrivateIp(ip)) return unknown;
+  if (geoCache.has(ip)) return geoCache.get(ip);
   try {
-    return parseBaseline(fs.readFileSync(BASELINE_FILE, 'utf8'));
-  } catch {
-    return 0;
+    const url = `${GEO_API.replace(/\/+$/, '')}/${encodeURIComponent(ip)}?fields=country,country_code,flag.emoji`;
+    const res = await fetch(url, { signal: AbortSignal.timeout(3000) });
+    if (!res.ok) return unknown;
+    const data = await res.json();
+    if (data.success === false) return unknown;
+    const code = typeof data.country_code === 'string' ? data.country_code.toUpperCase() : '';
+    const result = {
+      country: typeof data.country === 'string' ? data.country : '',
+      code,
+      flag: data.flag?.emoji || flagFromCode(code)
+    };
+    if (code) {
+      geoCache.set(ip, result);
+      saveGeoCache();
+    }
+    return result;
+  } catch (err) {
+    console.error('Geo lookup failed:', err.message);
+    return unknown;
   }
 }
 
@@ -106,12 +187,13 @@ function corsHeaders(req) {
 
 // File IO: append one visit record per line (JSON Lines format)
 function logVisit(page, ip, done) {
-  const record = { time: new Date().toISOString(), page, ip };
-  fs.appendFile(LOG_FILE, `${JSON.stringify(record)}\n`, 'utf8', (err) => {
-    if (err) console.error('Visitor log write failed:', err.message);
-    if (typeof done === 'function') done();
+  return lookupCountry(ip).then((geo) => {
+    const record = { time: new Date().toISOString(), page, ip, ...geo };
+    fs.appendFile(LOG_FILE, `${JSON.stringify(record)}\n`, 'utf8', (err) => {
+      if (err) console.error('Visitor log write failed:', err.message);
+      if (typeof done === 'function') done(geo);
+    });
   });
-  return record;
 }
 
 function readVisits() {
@@ -130,6 +212,26 @@ function readVisits() {
 
 function totalCount() {
   return baseline + readVisits().length;
+}
+
+function countrySummary() {
+  const map = new Map();
+  for (const entry of baselineCountries.values()) {
+    map.set(entry.code, { ...entry });
+  }
+  for (const visit of readVisits()) {
+    const code = String(visit.code || '').toUpperCase();
+    if (!/^[A-Z]{2}$/.test(code)) continue;
+    const item = map.get(code) || {
+      code,
+      country: String(visit.country || ''),
+      flag: visit.flag || flagFromCode(code),
+      count: 0
+    };
+    item.count += 1;
+    map.set(code, item);
+  }
+  return [...map.values()].sort((a, b) => b.count - a.count);
 }
 
 function sendJson(res, status, payload, extraHeaders = {}) {
@@ -162,10 +264,10 @@ function handleApi(req, res, pathname) {
   }
 
   if (pathname === '/api/visitors' && req.method === 'GET') {
-    const visits = readVisits();
     return sendJson(res, 200, {
       count: totalCount(),
-      latest: visits.slice(-5).reverse()
+      latest: readVisits().slice(-5).reverse(),
+      countries: countrySummary()
     }, cors);
   }
 
@@ -182,8 +284,12 @@ function handleApi(req, res, pathname) {
       }
       const page = sanitizePage(data.page);
       if (!page) return sendJson(res, 400, { error: 'page must be a path starting with "/"' }, cors);
-      logVisit(page, clientIp(req), () => {
-        sendJson(res, 200, { count: totalCount() }, cors);
+      logVisit(page, clientIp(req), (geo) => {
+        sendJson(res, 200, {
+          count: totalCount(),
+          ...geo,
+          countries: countrySummary()
+        }, cors);
       });
     });
     return;
@@ -237,8 +343,8 @@ const server = http.createServer((req, res) => {
   serveStatic(req, res, pathname);
 });
 
-loadBaseline().then((count) => {
-  baseline = count;
+loadGeoCache();
+loadBaseline().then(() => {
   server.listen(PORT, HOST, () => {
     console.log(`Portfolio running at http://${HOST}:${PORT} (baseline: ${baseline}, log: ${LOG_FILE})`);
   });

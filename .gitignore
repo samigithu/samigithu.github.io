@@ -1,2 +1,3 @@
-# Visitor logs contain IP addresses and stay local
+# Visitor logs and IP-to-country cache stay local (contain IP addresses)
 visitors.log
+geo-cache.json

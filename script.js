@@ -683,6 +683,7 @@
   function initVisitorTracking() {
     const badge = $('#visitorCount');
     const totalEl = $('#visitorTotal');
+    const flagsEl = $('#visitorFlags');
     if (!badge || !totalEl) return;
 
     const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
@@ -690,10 +691,22 @@
     const apiBase = isLocal ? '' : meta.replace(/\/+$/, '');
     if (!isLocal && !apiBase) return;
 
-    const renderCount = (count) => {
-      if (!Number.isFinite(count)) return;
-      totalEl.textContent = count.toLocaleString();
+    const renderStats = (data) => {
+      if (!Number.isFinite(data?.count)) return;
+      totalEl.textContent = data.count.toLocaleString();
       badge.hidden = false;
+      if (!flagsEl || !Array.isArray(data.countries)) return;
+      flagsEl.replaceChildren(...data.countries.slice(0, 12).map((entry) => {
+        const count = Number(entry.count) || 0;
+        const label = entry.country || entry.code || 'Unknown';
+        const span = document.createElement('span');
+        span.className = 'visitor-flag';
+        span.textContent = entry.flag || '🌐';
+        span.title = `${label} · ${count}`;
+        span.setAttribute('role', 'img');
+        span.setAttribute('aria-label', `${label}: ${count} ${count === 1 ? 'visit' : 'visits'}`);
+        return span;
+      }));
     };
 
     const postVisit = async (page) => {
@@ -703,14 +716,14 @@
         body: JSON.stringify({ page })
       });
       if (!res.ok) return;
-      renderCount((await res.json()).count);
+      renderStats(await res.json());
     };
 
     // GitHub Pages logs through the CORS-enabled Render backend; the local
     // server already logs HTML requests, so it only reads the count on load.
     const initial = isLocal
       ? fetch(`${apiBase}/api/visitors`, { cache: 'no-store' })
-          .then((res) => res.ok && res.json().then((data) => renderCount(data.count)))
+          .then((res) => res.ok && res.json().then(renderStats))
       : postVisit(`${location.pathname}${location.hash}`);
     initial.catch(() => {
       /* Render may be spinning up from a cold start; page stays usable */

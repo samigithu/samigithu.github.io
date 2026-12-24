@@ -274,7 +274,7 @@ Architected and implemented an end-to-end ERP application digitizing production 
 
 ## Visitor Tracking (GitHub Pages + Render)
 
-The portfolio stays on **GitHub Pages** at [samigithu.github.io](https://samigithu.github.io/). A free, zero-dependency **Node.js** service on Render runs `server.js` and records each visit with real **File IO** (`visitors.log`, JSON Lines: ISO timestamp, page path, client IP). The GitHub Pages page reports visits to that service through a CORS-enabled API and shows the live total in the footer.
+The portfolio stays on **GitHub Pages** at [samigithu.github.io](https://samigithu.github.io/). A free, zero-dependency **Node.js** service on Render runs `server.js` and records each visit with real **File IO** (`visitors.log`, JSON Lines: ISO timestamp, page path, client IP, country, ISO-2 code, flag emoji). Visitor IPs are mapped to country flags via the free [ipwho.is](https://ipwhois.io/docs) API (1,000 lookups/day, no key) with a local `geo-cache.json` cache. The GitHub Pages page reports visits through a CORS-enabled API and shows the live total plus country flag chips in the footer.
 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/samigithu/samigithu.github.io)
 
@@ -288,10 +288,10 @@ The portfolio stays on **GitHub Pages** at [samigithu.github.io](https://samigit
 | Endpoint | Description |
 | :--- | :--- |
 | `GET /health` | `{ status: "ok", count }` — Render health check, no logging |
-| `GET /api/visitors` | `{ count, latest }` — read-only total and last 5 visits |
-| `POST /api/visit` | Body `{ "page": "/#projects" }` → `{ count }` — appends a visit |
+| `GET /api/visitors` | `{ count, latest, countries }` — read-only total, last 5 visits, flag breakdown |
+| `POST /api/visit` | Body `{ "page": "/#projects" }` → `{ count, country, code, flag, countries }` — resolves IP country and appends a visit |
 
-**Free-tier notes:** Render's Free web service has an ephemeral filesystem and spins down after 15 minutes idle (~1 minute cold start), so the detailed IP log resets on restart. A GitHub Actions workflow (every 6 hours, using the built-in `GITHUB_TOKEN`) saves only the aggregate count to `visitor-baseline.json` (no IPs are ever committed); the server restores that baseline on startup. Locally, run `node server.js` and open `http://127.0.0.1:4173`.
+**Free-tier notes:** Render's Free web service has an ephemeral filesystem and spins down after 15 minutes idle (~1 minute cold start), so the detailed IP log and geo cache reset on restart. A GitHub Actions workflow (every 6 hours, using the built-in `GITHUB_TOKEN`) saves only the aggregate count and country-flag breakdown to `visitor-baseline.json` (no IPs are ever committed); the server restores that baseline on startup. Locally, run `node server.js` and open `http://127.0.0.1:4173`.
 
 ---
 

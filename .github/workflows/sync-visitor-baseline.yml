@@ -1,8 +1,8 @@
 name: Sync visitor baseline
 
 # Render's free web service has an ephemeral filesystem. Every 6 hours, save
-# the aggregate visit count (no IPs) to the repo so a restarted/spun-down
-# instance restores the same total. The server reads this file on startup.
+# the aggregate count and country-flag breakdown (never IPs) to the repo so a
+# restarted/spun-down instance restores the same totals.
 on:
   schedule:
     - cron: '0 */6 * * *'
@@ -17,16 +17,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Fetch live count from Render
-        id: count
+      - name: Sync count and country breakdown from Render
         run: |
-          COUNT=$(curl -fsS --max-time 120 https://samigithu-portfolio.onrender.com/api/visitors \
-            | node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>{const n=JSON.parse(s).count;if(!Number.isFinite(n))process.exit(1);console.log(Math.floor(n))})')
-          echo "count=$COUNT" >> "$GITHUB_OUTPUT"
-
-      - name: Write baseline (count only, no IPs)
-        run: |
-          node -e 'const fs=require("fs");fs.writeFileSync("visitor-baseline.json",JSON.stringify({count:Number(process.argv[1]),syncedAt:new Date().toISOString()},null,2)+"\n")' "${{ steps.count.outputs.count }}"
+          curl -fsS --max-time 120 https://samigithu-portfolio.onrender.com/api/visitors -o /tmp/visitors.json
+          node -e 'const fs=require("fs");const d=JSON.parse(fs.readFileSync("/tmp/visitors.json","utf8"));const out={count:Number(d.count)||0,syncedAt:new Date().toISOString(),countries:Array.isArray(d.countries)?d.countries:[]};fs.writeFileSync("visitor-baseline.json",JSON.stringify(out,null,2)+"\n")'
 
       - name: Commit if changed
         run: |

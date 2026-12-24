@@ -18,6 +18,7 @@ services:
       ignoredPaths:
         - visitor-baseline.json
         - visitors.log
+        - geo-cache.json
         - README.md
     envVars:
       - key: HOST

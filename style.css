@@ -1547,6 +1547,8 @@ a.ref-link:hover { border-color: var(--cyan); color: var(--emerald); }
   color: var(--muted-soft);
 }
 .visitor-count strong { color: var(--emerald); font-weight: 700; }
+.visitor-flags { display: inline-flex; flex-wrap: wrap; gap: 3px; margin-left: 8px; vertical-align: middle; }
+.visitor-flag { font-size: 0.85rem; line-height: 1; cursor: help; }
 
 /* Toast */
 .toast {
